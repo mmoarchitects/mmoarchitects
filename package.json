@@ -8,7 +8,9 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "icloud:push": "node scripts/sync-icloud.js push",
+    "icloud:pull": "node scripts/sync-icloud.js pull"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
