@@ -1,5 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+// Consultation types — selectable inline inside the essay's opening sentence
+const intentOptions = [
+  { value: "create", label: "신축 설계" },
+  { value: "value-up", label: "리모델링 · 밸류업" },
+  { value: "solution-legal", label: "용도변경 · 법규 사전 검토" },
+  { value: "modular", label: "모듈러 건축" },
+  { value: "develop", label: "개발 · 사업성 기획" },
+  { value: "unknown", label: "아직 정해지지 않은 공간" },
+];
 ---
 
 <Layout 
@@ -8,7 +18,6 @@ import Layout from '../layouts/Layout.astro';
   activeTab="contact"
 >
   <section id="contact-page-content">
-    <span class="section-label">Contact & Inquiry</span>
     
     <div class="contact-flow">
       <div class="contact-meta">
@@ -25,25 +34,61 @@ import Layout from '../layouts/Layout.astro';
       </div>
       
       <div class="narrative-box">
+        <p class="intent-context-note" id="intentContextNote" hidden>
+          <span class="intent-context-label">문의 참고</span>
+          <span id="intentContextRef"></span>
+        </p>
         <form id="poeticInquiryForm">
-          <div class="narrative-paragraph">
+          <div class="narrative-paragraph" id="narrativeOpening">
             안녕하세요. 저(희)는 
-            <span contenteditable="true" class="field-blank" id="formName" data-placeholder="식물을 50개 키우는 1인 가구 / OOO 컴퍼니 / 빵에 진심인 세 자매"></span>
-            입니다. 저(희)는 요즘 
-            <span contenteditable="true" class="field-blank" id="formLocation" data-placeholder="세모나서 어찌할 바를 모르는 30평 땅 / 할머니가 물려주신 낡디낡은 구옥 / 바다가 아주 조금 보이는 빈 상가"></span>
-            에 관한 고민과 함께 재미있는 공간을 모호하게나마 그려보고 있습니다. 그곳에서 실현하고 싶은 구체적인 쓰임새나 형태는 
-            <span contenteditable="true" class="field-blank" id="formProgram" data-placeholder="1층은 고양이 전용, 2층은 집사의 집 / 겉은 평범한데 속은 미로 같은 공간 / 출근하고 싶어지는 포근한 사옥"></span>
-            에 닿아 있습니다. 가장 현실적인 부분인 예산과 규모의 선은 
-            <span contenteditable="true" class="field-blank" id="formScale" data-placeholder="영혼을 끌어모은 OO억 원 / 작지만 알찬 2층 / 예산은 미정이지만 꿈은 큽니다"></span>
-            정도로 생각하고 있습니다. 더불어, 이 공간이 완성되어 새로운 일상을 시작하고 싶은 시기는 대략적 
-            <span contenteditable="true" class="field-blank" id="formTimeline" data-placeholder="내년 봄 피크닉 전 완공 / 천천히 지어도 되니 튼튼하게만 / 마음만은 내일 당장 착공"></span>
-            입니다. 아직은 스케치 단계지만, MMO ARCHITECTS와의 만남을 통해 명확한 답을 찾아가고 싶습니다. 가벼운 첫 대화를 시작하기 위해, 저(희)는 
+            <span contenteditable="true" class="field-blank" id="formName" data-placeholder="식물을 50개 키우는 1인 가구 / OOO 컴퍼니 / 빵에 진심인 세 자매 / 오래된 건물을 물려받은 건물주"></span>
+            입니다. 
+            <span class="intent-picker" id="intentPicker">
+              <button type="button" class="intent-trigger" id="intentTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="intentList">
+                <span id="intentTriggerLabel">{intentOptions[0].label}</span><span class="intent-caret" aria-hidden="true"></span>
+              </button>
+              <ul class="intent-list" id="intentList" role="listbox" aria-label="상담 유형">
+                {intentOptions.map((opt, i) => (
+                  <li role="option" class="intent-option" data-value={opt.value} tabindex="-1" aria-selected={i === 0 ? "true" : "false"}>{opt.label}</li>
+                ))}
+              </ul>
+            </span>
+            <select id="formIntent" class="field-select" aria-label="상담 유형">
+              {intentOptions.map(opt => (
+                <option value={opt.value} selected={opt.value === "create"}>{opt.label}</option>
+              ))}
+            </select>
+            에 대해 상담하고 싶습니다. 저(희)는 요즘 
+            <span contenteditable="true" class="field-blank" id="formLocation" data-placeholder="세모나서 어찌할 바를 모르는 30평 땅 / 할머니가 물려주신 낡디낡은 구옥 / 공실이 늘어가는 4층 근생 건물 / 바다가 아주 조금 보이는 빈 상가 / 주말마다 머물고 싶은 시골 땅"></span>
+            에 관한 고민과 함께 재미있는 공간을 모호하게나마 그려보고 있습니다.
+          </div>
+
+          <!-- Optional details — folded by default so the essay starts short -->
+          <details class="narrative-more" id="narrativeMore">
+            <summary>
+              <span class="more-action"><span class="more-plus" aria-hidden="true"></span><span class="more-action-text" aria-hidden="true"></span></span>
+              <span class="more-divider" aria-hidden="true"></span>
+              <span class="more-label"><span class="more-optional">(선택)</span> 쓰임새 · 예산 · 시기도 이야기하기</span>
+            </summary>
+            <div class="narrative-paragraph">
+              그곳에서 실현하고 싶은 구체적인 쓰임새나 형태는 
+              <span contenteditable="true" class="field-blank" id="formProgram" data-placeholder="1층은 고양이 전용, 2층은 집사의 집 / 출근하고 싶어지는 포근한 사옥 / 줄 서서 들어오는 작은 가게 / 임차인이 먼저 찾아오는 건물 / 모듈러로 짓는 작은 스테이"></span>
+              에 닿아 있습니다. 가장 현실적인 부분인 예산과 규모의 선은 
+              <span contenteditable="true" class="field-blank" id="formScale" data-placeholder="영혼을 끌어모은 OO억 원 / 작지만 알찬 2층 / 연면적 OO평의 사무실 / 모듈러 2~3유닛 / 예산은 미정이지만 꿈은 큽니다"></span>
+              정도로 생각하고 있습니다. 더불어, 이 공간이 완성되어 새로운 일상을 시작하고 싶은 시기는 대략적 
+              <span contenteditable="true" class="field-blank" id="formTimeline" data-placeholder="내년 봄 피크닉 전 완공 / 임대차 만료 전까지 / 천천히 지어도 되니 튼튼하게만 / 마음만은 내일 당장 착공"></span>
+              입니다. 아직은 스케치 단계지만, MMO ARCHITECTS와의 만남을 통해 명확한 답을 찾아가고 싶습니다.
+            </div>
+          </details>
+
+          <div class="narrative-paragraph narrative-closing">
+            가벼운 첫 대화를 시작하기 위해, 저(희)는 
             <span contenteditable="true" class="field-blank" id="formContact" data-placeholder="mmo@email.com / 010-0000-0000"></span>
             로 이야기를 이어가면 좋겠습니다.
           </div>
-          
+
           <div class="free-discourse-area">
-            <label>+ 못다 한 이야기</label>
+            <label for="formMessage">+ 못다 한 이야기</label>
             <p style="font-size: var(--fs-3); color: var(--ink-3); margin: 0; line-height: var(--lh-4); word-break: keep-all; margin-bottom: 0.8rem;">이 공간에 담고 싶은 당신만의 이야기나, 좋아하는 공간의 분위기, 규정되지 않은 자유로운 이야기가 있다면 편하게 남겨주셔도 좋습니다.</p>
             <div contenteditable="true" class="free-textarea" id="formMessage" data-placeholder='예: "다락방에 만화책 1,000권을 쌓아두고 싶어요" 같은 엉뚱한 로망이나 "비 오는 날 빗소리가 유독 잘 들렸으면 좋겠습니다" 같은 감각적인 상상, 혹은 "대수선 및 용도변경 밸류업을 위한 건물을 매입할 계획인데 기획부터 설계, 인허가 검토와 예산 분석까지 함께 진행할 수 있을까요?" 같은 현실적인 고민까지 어떤 이야기든 환영합니다.'></div>
           </div>
@@ -53,16 +98,25 @@ import Layout from '../layouts/Layout.astro';
               <label class="chamber-label">
                 <input type="checkbox" class="chamber-checkbox" id="checkAgree" required />
                 <span class="chamber-box"></span>
-                에세이 형태로 정돈된 기획 데이터 송신에 동의합니다.
+                상담 회신을 위한 개인정보(이름·연락처) 수집·이용에 동의합니다.
               </label>
               <div id="contactConfirmation" class="contact-confirm-text" style="display: none; margin-top: 0.8rem; font-size: var(--fs-3); color: var(--ok); font-weight: 500; letter-spacing: var(--ls-snug);">
                 연락처가 <span id="confirmedContactVal" style="text-decoration: underline; font-weight: 600; color: var(--ink-strong);"></span>(이)가 맞는지 확인해 주세요.
               </div>
             </div>
-            <button type="submit" class="submit-text-link">상담 신청서 송신 ➔</button>
+            <button type="submit" class="submit-text-link">상담 신청하기 →</button>
           </div>
         </form>
         <div id="formFeedback"></div>
+
+        <div class="reply-process">
+          <p class="reply-process-lead">상담을 신청하시면, 아래와 같은 스텝으로 진행됩니다.</p>
+          <ol class="reply-steps">
+            <li><span class="reply-step-no">STEP 1</span><span class="reply-step-text">접수 및 회신 (일주일 이내 1차 회신)</span></li>
+            <li><span class="reply-step-no">STEP 2</span><span class="reply-step-text">1시간 첫 대화 (대면/화상)</span></li>
+            <li><span class="reply-step-no">STEP 3</span><span class="reply-step-text">검토 및 방향 제안</span></li>
+          </ol>
+        </div>
       </div>
     </div>
   </section>
@@ -77,16 +131,133 @@ import Layout from '../layouts/Layout.astro';
     // Clean empty contenteditable on blur to trigger :empty selector
     inputs.forEach(input => {
       input.addEventListener('blur', () => {
-        if (input.textContent.trim() === '') {
+        if ((input.textContent || '').trim() === '') {
           input.textContent = '';
         }
       });
     });
 
     const formMessage = document.getElementById("formMessage");
+    const formIntent = document.getElementById("formIntent") as HTMLSelectElement | null;
+
+    // URL presets: ?intent= / ?type= pre-select the consultation type; ?ref= adds a context note
+    const params = new URLSearchParams(window.location.search);
+    const intentAliases: Record<string, string> = {
+      "solution": "solution-legal",
+      "legal": "solution-legal",
+      "valueup": "value-up",
+    };
+    const rawIntent = (params.get("intent") || params.get("type") || "").trim().toLowerCase();
+    const presetIntent = intentAliases[rawIntent] || rawIntent;
+    if (formIntent && presetIntent && Array.from(formIntent.options).some(o => o.value === presetIntent)) {
+      formIntent.value = presetIntent;
+    }
+    const refTitle = (params.get("ref") || "").trim().slice(0, 120);
+    const contextNote = document.getElementById("intentContextNote");
+    const contextRef = document.getElementById("intentContextRef");
+    const applyRefPrefill = () => {
+      if (refTitle && formMessage && formMessage.textContent?.trim() === "") {
+        formMessage.textContent = `「${refTitle}」 관련 문의입니다. `;
+      }
+    };
+    if (refTitle && contextNote && contextRef) {
+      contextRef.textContent = refTitle;
+      contextNote.hidden = false;
+      applyRefPrefill();
+    }
+
+    // Consultation type: a custom inline listbox that drives the (visually hidden) <select>.
+    // Without JS the native <select> stays visible instead.
+    const opening = document.getElementById("narrativeOpening");
+    const picker = document.getElementById("intentPicker");
+    const trigger = document.getElementById("intentTrigger");
+    const triggerLabel = document.getElementById("intentTriggerLabel");
+    const list = document.getElementById("intentList");
+    const options = list ? Array.from(list.querySelectorAll(".intent-option")) as HTMLElement[] : [];
+    const syncFromSelect = () => {
+      if (!formIntent) return;
+      options.forEach(opt => opt.setAttribute("aria-selected", opt.dataset.value === formIntent.value ? "true" : "false"));
+      const current = options.find(opt => opt.dataset.value === formIntent.value);
+      if (triggerLabel && current) triggerLabel.textContent = current.textContent;
+    };
+    const openList = (focusSelected = true) => {
+      if (!picker || !trigger) return;
+      picker.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      if (focusSelected) (options.find(o => o.getAttribute("aria-selected") === "true") || options[0])?.focus();
+    };
+    const closeList = (returnFocus = false) => {
+      if (!picker || !trigger) return;
+      picker.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      if (returnFocus) trigger.focus();
+    };
+    const choose = (opt: HTMLElement) => {
+      if (formIntent && opt.dataset.value) {
+        formIntent.value = opt.dataset.value;
+        formIntent.dispatchEvent(new Event("change"));
+      }
+      syncFromSelect();
+      closeList(true);
+    };
+    if (opening && picker && trigger && list && formIntent) {
+      opening.classList.add("has-intent-picker");
+      syncFromSelect();
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        picker.classList.contains("is-open") ? closeList() : openList();
+      });
+      trigger.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openList(); }
+      });
+      options.forEach(opt => {
+        opt.addEventListener("click", () => choose(opt));
+      });
+      list.addEventListener("keydown", (e) => {
+        const idx = options.indexOf(document.activeElement as HTMLElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); options[Math.min(idx + 1, options.length - 1)]?.focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); options[Math.max(idx - 1, 0)]?.focus(); }
+        else if (e.key === "Home") { e.preventDefault(); options[0]?.focus(); }
+        else if (e.key === "End") { e.preventDefault(); options[options.length - 1]?.focus(); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (idx >= 0) choose(options[idx]); }
+        else if (e.key === "Escape") { e.preventDefault(); closeList(true); }
+        else if (e.key === "Tab") { closeList(); }
+      });
+      const onDocClick = (e: Event) => {
+        if (!picker.contains(e.target as Node)) closeList();
+      };
+      document.addEventListener("click", onDocClick);
+      document.addEventListener("astro:before-swap", () => document.removeEventListener("click", onDocClick), { once: true });
+    }
+
+    // Examples rotate one at a time inside each empty blank, so the essay reads short
+    // while still hinting at the range of answers ("a / b / c" → one example at a time).
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rotating = Array.from(document.querySelectorAll(".field-blank[data-placeholder]")) as HTMLElement[];
+    const rotation = rotating.map(el => {
+      const examples = (el.dataset.placeholder || "").split(" / ").map(x => x.trim()).filter(Boolean);
+      let i = Math.floor(Math.random() * Math.max(examples.length, 1));
+      if (examples.length) el.dataset.placeholder = examples[i];
+      return { el, examples, next: () => { i = (i + 1) % examples.length; return examples[i]; } };
+    });
+    let rotateTimer = 0;
+    if (!reduceMotion) {
+      rotateTimer = window.setInterval(() => {
+        rotation.forEach(({ el, examples, next }) => {
+          if (examples.length < 2 || el.textContent !== "" || document.activeElement === el) return;
+          el.classList.add("is-swapping");
+          window.setTimeout(() => {
+            el.dataset.placeholder = next();
+            el.classList.remove("is-swapping");
+          }, 280);
+        });
+      }, 3400);
+      document.addEventListener("astro:before-swap", () => window.clearInterval(rotateTimer), { once: true });
+    }
+
     if (formMessage) {
       formMessage.addEventListener('blur', () => {
-        if (formMessage.textContent.trim() === '') {
+        if ((formMessage.textContent || '').trim() === '') {
           formMessage.textContent = '';
         }
       });
@@ -101,6 +272,10 @@ import Layout from '../layouts/Layout.astro';
         if (formMessage) {
           formMessage.textContent = '';
         }
+        if (formIntent) {
+          formIntent.value = (presetIntent && Array.from(formIntent.options).some(o => o.value === presetIntent)) ? presetIntent : "create";
+          syncFromSelect();
+        }
       }, 50);
     });
 
@@ -112,7 +287,7 @@ import Layout from '../layouts/Layout.astro';
 
     function updateContactConfirmation() {
       if (checkAgree.checked) {
-        const contactVal = formContact.textContent.trim();
+        const contactVal = (formContact.textContent || '').trim();
         confirmedContactVal.textContent = contactVal || "[작성한 연락처]";
         contactConfirm.style.display = "block";
       } else {
@@ -129,13 +304,18 @@ import Layout from '../layouts/Layout.astro';
     async function submitPoeticForm(e: Event) {
       e.preventDefault();
       
-      const name = (document.getElementById("formName") as HTMLElement).textContent.trim();
-      const location = (document.getElementById("formLocation") as HTMLElement).textContent.trim();
-      const program = (document.getElementById("formProgram") as HTMLElement).textContent.trim();
-      const scale = (document.getElementById("formScale") as HTMLElement).textContent.trim();
-      const timeline = (document.getElementById("formTimeline") as HTMLElement).textContent.trim();
-      const contact = (document.getElementById("formContact") as HTMLElement).textContent.trim();
-      const message = formMessage ? formMessage.textContent.trim() : "";
+      const fieldText = (id: string) => (document.getElementById(id)?.textContent || "").trim();
+      const name = fieldText("formName");
+      const location = fieldText("formLocation");
+      const program = fieldText("formProgram");
+      const scale = fieldText("formScale");
+      const timeline = fieldText("formTimeline");
+      const contact = fieldText("formContact");
+      const message = formMessage ? (formMessage.textContent || "").trim() : "";
+      const intent = formIntent ? formIntent.value : "";
+      const intentLabel = formIntent && formIntent.selectedIndex >= 0
+        ? (formIntent.options[formIntent.selectedIndex].textContent || "").trim()
+        : "";
       
       const feedback = document.getElementById("formFeedback");
       if (!feedback) return;
@@ -158,7 +338,7 @@ import Layout from '../layouts/Layout.astro';
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ name, location, program, scale, timeline, contact, message })
+          body: JSON.stringify({ name, intent, intentLabel, location, program, scale, timeline, contact, message })
         });
         const result = await response.json();
         if (result.success || response.ok) {
@@ -191,16 +371,6 @@ import Layout from '../layouts/Layout.astro';
   /* Page specific styles */
   #contact-page-content { padding: 12rem 3rem 4rem 3rem; max-width: 1400px; margin: 0 auto; min-height: 80vh; }
   
-  .section-label { 
-    font-size: var(--fs-10); 
-    font-weight: 700; 
-    text-transform: uppercase; 
-    letter-spacing: var(--ls-snug); 
-    color: var(--ink-1); 
-    margin-bottom: 4rem; 
-    display: block; 
-  }
-
   /* CONTACT & INQUIRY (POETIC NARRATIVE FORM) */
   .contact-flow { display: grid; grid-template-columns: 1fr 1.5fr; gap: 6rem; }
   .contact-meta h3 { font-size: var(--fs-11); font-weight: 500; line-height: var(--lh-3); margin-bottom: 2rem; }
@@ -238,12 +408,148 @@ import Layout from '../layouts/Layout.astro';
     border-bottom: 2px solid var(--ink-strong);
     background-color: rgba(0, 0, 0, 0.02);
   }
+  /* consultation type — an inline select that reads like the other blanks */
+  .field-select {
+    display: inline-block;
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--ink-4);
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.15rem center;
+    font-family: inherit;
+    font-size: var(--fs-6);
+    font-weight: 500;
+    line-height: inherit;
+    color: var(--ink-strong);
+    letter-spacing: var(--ls-snug);
+    padding: 0 1.3rem 0 0.15rem;
+    margin: 0;
+    cursor: pointer;
+    outline: none;
+    vertical-align: baseline;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+  }
+  .field-select:focus {
+    border-bottom: 2px solid var(--ink-strong);
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+  .field-select option { font-style: normal; color: var(--ink-1); }
+
+  /* Custom consultation-type picker (JS) — replaces the native select visually */
+  .intent-picker { display: none; position: relative; }
+  .has-intent-picker .intent-picker { display: inline-block; }
+  .has-intent-picker .field-select {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  /* consultation type: an inline pill button, clearly different from the underlined blanks */
+  .intent-trigger {
+    display: inline-flex; align-items: baseline; gap: 0.5rem;
+    background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 3px;
+    padding: 0.15rem 0.65rem; margin: 0 0.15rem; cursor: pointer; vertical-align: baseline;
+    font-family: inherit; font-size: var(--fs-5); font-weight: 600; line-height: 1.55;
+    color: var(--ink-strong); letter-spacing: var(--ls-snug);
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .intent-trigger:hover,
+  .intent-trigger:focus-visible, .intent-picker.is-open .intent-trigger {
+    outline: none; border-color: var(--ink-1); background: #dfddd6;
+  }
+  .intent-caret {
+    width: 6px; height: 6px; flex-shrink: 0; align-self: center;
+    border-right: 1.2px solid var(--ink-4); border-bottom: 1.2px solid var(--ink-4);
+    transform: translateY(-2px) rotate(45deg); transition: transform 0.35s var(--ease);
+  }
+  .intent-picker.is-open .intent-caret { transform: translateY(1px) rotate(225deg); }
+  .intent-list {
+    list-style: none; position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 20;
+    min-width: 16rem; padding: 0.5rem 0; margin: 0;
+    background: rgba(245, 244, 240, 0.98); border: 1px solid var(--line-1);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s;
+  }
+  .intent-picker.is-open .intent-list { opacity: 1; visibility: visible; transform: translateY(0); }
+  .intent-option {
+    position: relative; display: block; padding: 0.55rem 1.2rem 0.55rem 1.6rem;
+    font-size: var(--fs-4); line-height: var(--lh-3); color: var(--ink-3); letter-spacing: var(--ls-snug);
+    cursor: pointer; white-space: nowrap; outline: none; transition: color 0.25s ease, background-color 0.25s ease;
+  }
+  .intent-option:hover, .intent-option:focus { color: var(--ink-strong); background: rgba(0, 0, 0, 0.035); }
+  .intent-option[aria-selected="true"] { color: var(--ink-strong); font-weight: 600; }
+  .intent-option[aria-selected="true"]::before {
+    content: ''; position: absolute; left: 0.7rem; top: 50%; width: 6px; height: 1px; background: var(--ink-strong);
+  }
+
+  /* Optional details fold */
+  .narrative-more { margin-top: 1.6rem; }
+  /* text toggle: "+ 펼치기 | (선택) …" — no box, the action leads on the left */
+  .narrative-more > summary {
+    list-style: none; display: inline-flex; align-items: center; gap: 0.9rem; cursor: pointer;
+    padding: 0.3rem 0; font-size: var(--fs-5); font-weight: 500; color: var(--ink-1); letter-spacing: var(--ls-snug);
+    user-select: none;
+  }
+  .narrative-more > summary::-webkit-details-marker { display: none; }
+  .narrative-more > summary:focus-visible { outline: 1px solid var(--ink-4); outline-offset: 4px; }
+  .more-label { word-break: keep-all; transition: color 0.3s ease; }
+  .more-optional { color: var(--ink-4); font-weight: 400; margin-right: 0.2rem; }
+  .more-action { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; color: var(--ink-strong); }
+  .more-action-text { font-size: var(--fs-3); font-weight: 600; letter-spacing: var(--ls-wide); border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color 0.3s ease; }
+  .more-action-text::after { content: "펼치기"; }
+  .narrative-more[open] .more-action-text::after { content: "접기"; }
+  .more-divider { width: 1px; height: 0.95em; background: var(--line-2); flex-shrink: 0; }
+  .narrative-more > summary:hover .more-action, .narrative-more > summary:hover .more-label { color: var(--ink-3); }
+  .more-plus { position: relative; width: 11px; height: 11px; flex-shrink: 0; }
+  .more-plus::before, .more-plus::after {
+    content: ''; position: absolute; left: 0; top: 50%; width: 11px; height: 1.2px; background: currentColor;
+    transition: transform 0.35s var(--ease);
+  }
+  .more-plus::after { transform: rotate(90deg); }
+  .narrative-more[open] .more-plus::after { transform: rotate(0deg); }
+  .narrative-more[open] > .narrative-paragraph { margin-top: 1.2rem; }
+
+  .narrative-closing { margin-top: 1.6rem; }
+
+  .intent-context-note {
+    font-size: var(--fs-3);
+    color: var(--ink-3);
+    line-height: var(--lh-4);
+    margin-bottom: 1.6rem;
+    word-break: keep-all;
+  }
+  .intent-context-note[hidden] { display: none; }
+  .intent-context-label {
+    font-size: var(--fs-1);
+    font-weight: 600;
+    letter-spacing: var(--ls-label);
+    color: var(--ink-4);
+    margin-right: 0.6rem;
+  }
+
+  /* reply process (STEP 1–3) */
+  .reply-process { margin-top: 3.5rem; }
+  .reply-process-lead { font-size: var(--fs-4); color: var(--ink-2); line-height: var(--lh-5); margin-bottom: 1.2rem; word-break: keep-all; }
+  .reply-steps { list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--line-1); }
+  .reply-steps li {
+    display: grid; grid-template-columns: 5.5rem 1fr; align-items: baseline; gap: 1rem;
+    padding: 0.9rem 0; border-bottom: 1px solid var(--line-1);
+  }
+  .reply-step-no { font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-label); color: var(--ink-4); }
+  .reply-step-text { font-size: var(--fs-4); color: var(--ink-1); line-height: var(--lh-4); word-break: keep-all; }
+
   .field-blank:empty::before {
     content: attr(data-placeholder);
     color: var(--ink-5);
     font-weight: 400;
     font-style: italic;
+    transition: opacity 0.28s ease;
   }
+  .field-blank.is-swapping:empty::before { opacity: 0; }
   
   .free-discourse-area { margin-top: 4rem; display: flex; flex-direction: column; gap: 1.2rem; }
   .free-discourse-area label { font-size: var(--fs-5); color: var(--ink-2); font-weight: 500; letter-spacing: var(--ls-snug); }
@@ -301,8 +607,26 @@ import Layout from '../layouts/Layout.astro';
   @media (max-width: 1100px) {
     #contact-page-content { padding-top: 8rem; }
     .contact-flow { grid-template-columns: 1fr; gap: 4rem; }
-    .field-blank { display: block; border-bottom: 1.5px solid var(--ink-5); width: 100% !important; padding: 0.2rem 0; }
-    .narrative-paragraph { line-height: 2.2; }
+    /* every blank / picker shares one size, rhythm and alignment; Korean breaks between words */
+    .field-blank {
+      display: block; border-bottom: 1.5px solid var(--ink-5); width: 100% !important;
+      font-size: var(--fs-5); line-height: 1.6; padding: 0.35rem 0; margin: 0.25rem 0 0.55rem;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .field-blank:empty::before { font-size: var(--fs-4); word-break: keep-all; }
+    .field-select {
+      display: block; width: 100%; border-bottom: 1.5px solid var(--ink-5);
+      font-size: var(--fs-5); line-height: 1.6; padding: 0.35rem 1.3rem 0.35rem 0; margin: 0.25rem 0 0.55rem;
+    }
+    .has-intent-picker .intent-picker { display: block; margin: 0.25rem 0 0.55rem; }
+    .intent-trigger {
+      display: flex; width: 100%; justify-content: space-between; margin: 0;
+      border: 1px solid var(--line-2); border-radius: 3px; background: var(--surface-2);
+      font-size: var(--fs-5); line-height: 1.6; padding: 0.45rem 0.75rem;
+    }
+    .intent-list { width: 100%; min-width: 0; }
+    .intent-option { white-space: normal; }
+    .narrative-paragraph { text-align: left; text-justify: auto; line-height: 1.95; font-size: var(--fs-5); }
     .form-footer-inline {
       flex-direction: column;
       align-items: flex-start;

@@ -1,11 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import projectsData from '../../data/projects.json';
+import { allProjects as projectsData, getDisplayTitle, cleanBuildingType, galleryFileName, type GalleryItem } from '../../utils/projects';
 
 // getStaticPaths is required in Astro to define dynamic routes at build time
 export async function getStaticPaths() {
   return projectsData.map((proj, index) => {
-    // Find next and previous project IDs for infinite scroll transitions
+    // Next / previous project IDs for the manual navigation bar
     const nextProj = projectsData[(index + 1) % projectsData.length];
     const prevProj = projectsData[(index - 1 + projectsData.length) % projectsData.length];
     
@@ -84,9 +84,9 @@ if (!hasPhotoInSpec && photoCredit && !isSpecValueEmpty(photoCredit)) {
 }
 
 // Build image stream list
-const imagesList = (project.gallery && project.gallery.length > 0)
-  ? project.gallery
-  : [project.blueprint].filter(Boolean);
+const imagesList: string[] = (project.gallery && project.gallery.length > 0)
+  ? project.gallery.map(galleryFileName)
+  : [project.blueprint || ""].filter(Boolean);
 
 const mediaBlocks = imagesList.map((imgSrc, index) => {
   const cleanSrc = getProjectAssetPath(project.id, imgSrc);
@@ -107,17 +107,49 @@ const mediaBlocks = imagesList.map((imgSrc, index) => {
 const ogImage = mediaBlocks.length > 0 ? mediaBlocks[0].src : "/assets/og-default.png";
 const statusTag = project.status ? ` (${project.status.toUpperCase()})` : "";
 
+const displayTitle = getDisplayTitle(project);
+
+// Single, understated inquiry CTA — carries the approach + project title into the contact form
+const inquiryHref = `/contact?intent=${encodeURIComponent(project.subCategory || "")}&ref=${encodeURIComponent(project.title)}`;
+
+// Related work pool: projects sharing the subCategory or any category (current excluded).
+// All candidates are rendered; the client shows 3 at random (the first 3 without JS).
+const pickThumb = (items: GalleryItem[] = []) => {
+  const gallery = items.map(galleryFileName);
+  const photos = gallery.filter(name => {
+    const lower = (name || "").normalize('NFC').toLowerCase();
+    return !/drawing|blueprint|plan|concept|brand/.test(lower);
+  });
+  return photos[0] || gallery[0] || "";
+};
+const currentCats = (Array.isArray(project.category) ? project.category : [project.category]).filter(Boolean);
+const relatedPool = projectsData
+  .filter(p => p.id !== project.id)
+  .filter(p => p.subCategory === project.subCategory
+    || (Array.isArray(p.category) ? p.category : [p.category]).some(c => currentCats.includes(c)))
+  .map(p => ({
+    id: p.id,
+    // title and building type are shown separately, so the type is never dropped
+    // even when the title already contains a similar word
+    title: p.title,
+    buildingType: cleanBuildingType(p.buildingType),
+    thumb: getProjectAssetPath(p.id, pickThumb(p.gallery)),
+    // same approach first, so the no-JS default is the closest match
+    rank: p.subCategory === project.subCategory ? 0 : 1
+  }))
+  .sort((a, b) => a.rank - b.rank);
+
 const rawDescription = project.maintext || project.monograph || project.description || `${project.title} — MMO ARCHITECTS가 수행한 ${project.location || ''} ${project.subCategory || ''} 건축 프로젝트.`;
 const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160);
 ---
 
 <Layout 
-  title={`${project.title} — MMO ARCHITECTS`} 
+  title={`${displayTitle} — MMO ARCHITECTS`} 
   description={cleanDescription}
   activeTab="projects"
   ogImage={ogImage}
 >
-  <div class="project-detail-layer is-active" id="projectDetailLayer" data-next-id={nextId} data-prev-id={prevId}>
+  <div class="project-detail-layer is-active" id="projectDetailLayer">
     <aside class="detail-left-fixed" id="detailLeftFixed">
       <a href="/projects" class="croquis-back-btn" id="closeDetailBtn">← EXIT ARCHIVE</a>
       <div class="detail-meta-wrapper">
@@ -126,7 +158,7 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
           <span class="croquis-separator">/</span>
           <div class="croquis-tags-inline">{(project.subCategory || "").toUpperCase()}</div>
         </div>
-        <h2 class="croquis-main-title">{project.title}</h2>
+        <h2 class="croquis-main-title">{displayTitle}</h2>
 
         <div class="croquis-spec-panel">
           {activeSpecs.map((spec, idx) => {
@@ -141,15 +173,15 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
         </div>
 
         <p class="croquis-lead-paragraph" style="margin-top: 2rem;">{project.maintext || project.description}</p>
+
+        <a href={inquiryHref} class="detail-inquiry-link">이 프로젝트와 유사한 공간 문의하기 ➔</a>
       </div>
       
       <div class="detail-left-footer">
         {project.annotation && (
-          <div id="detailAnnotation" style="font-size: var(--fs-1); color: var(--ink-4); margin-bottom: 1.5rem; line-height: var(--lh-4); word-break: keep-all; white-space: pre-line;">
-            {project.annotation}
-          </div>
+          <div class="detail-annotation">{project.annotation}</div>
         )}
-        <div class="croquis-issue-number">MMO MONOGRAPH ARCHIVES</div>
+        <div class="croquis-issue-number">MMO ARCHITECTS ARCHIVE</div>
         <div class="croquis-copyright">© 2026 MMO Architects. All rights reserved.</div>
       </div>
     </aside>
@@ -196,146 +228,66 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
           </div>
         )}
       </div>
+
+      {relatedPool.length > 0 && (
+        <div class="related-works">
+          <span class="related-label">유사한 작업</span>
+          <div class="related-grid" id="relatedGrid">
+            {relatedPool.map((rel, idx) => (
+              <a href={`/projects/${rel.id}`} class={`related-card ${idx >= 3 ? 'is-hidden' : ''}`}>
+                <div class="related-thumb">
+                  {rel.thumb && <img src={rel.thumb} alt={rel.title} loading="lazy" />}
+                </div>
+                <span class="related-text">
+                  <span class="related-title">{rel.title}</span>
+                  {rel.buildingType && <span class="related-type">{rel.buildingType}</span>}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <nav class="project-pager" aria-label="Project navigation">
+        <a href={`/projects/${prevId}`} class="pager-link pager-prev">← 이전 프로젝트</a>
+        <a href={`/projects/${nextId}`} class="pager-link pager-next">다음 프로젝트 →</a>
+      </nav>
+
+      <!-- Phones only: the inquiry link + notes + colophon move to the very end of the page -->
+      <div class="detail-mobile-footer">
+        <a href={inquiryHref} class="detail-inquiry-link">이 프로젝트와 유사한 공간 문의하기 ➔</a>
+        <div class="detail-mobile-colophon">
+          {project.annotation && (
+            <div class="detail-annotation">{project.annotation}</div>
+          )}
+          <div class="croquis-issue-number">MMO ARCHITECTS ARCHIVE</div>
+          <div class="croquis-copyright">© 2026 MMO Architects. All rights reserved.</div>
+        </div>
+      </div>
     </section>
   </div>
 </Layout>
 
 <script>
-  // Client-side scroll detection for Next/Prev project transition
+  // No automatic scroll-to-next transition: readers move between projects with the
+  // manual pager at the bottom of the gallery.
   document.addEventListener("astro:page-load", () => {
-    const detailLayer = document.getElementById("projectDetailLayer") as HTMLElement;
-    const scrollTrack = document.getElementById("detailRightScroll") as HTMLElement;
-    if (!detailLayer || !scrollTrack) return;
+    const detailLayer = document.getElementById("projectDetailLayer");
+    if (!detailLayer) return;
 
-    const nextId = detailLayer.getAttribute("data-next-id") || "";
-    const prevId = detailLayer.getAttribute("data-prev-id") || "";
-
-    const getScrollElement = () => {
-      if (window.innerWidth <= 768) {
-        return detailLayer;
+    // Related works: show 3 random picks from the pre-rendered pool
+    const relatedGrid = document.getElementById("relatedGrid");
+    if (relatedGrid) {
+      const cards = Array.from(relatedGrid.querySelectorAll(".related-card")) as HTMLElement[];
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
       }
-      return scrollTrack;
-    };
-
-    let isTransitioning = false;
-    let topScrollLocked = false;
-    let topScrollLockedTime = 0;
-    let bottomScrollLocked = false;
-    let bottomScrollLockedTime = 0;
-
-    const triggerTransition = (targetId: string) => {
-      if (isTransitioning || !targetId) return;
-      isTransitioning = true;
-      detailLayer.classList.add("switching-project");
-      setTimeout(() => {
-        // Dynamic navigation to next/prev project page
-        window.location.href = `/projects/${targetId}`;
-      }, 550);
-    };
-
-    // Wheel Scroll Handlers
-    detailLayer.addEventListener("wheel", (e) => {
-      if (isTransitioning) return;
-      if (window.innerWidth <= 768) return; // Disable auto-transition on mobile
-
-      if (window.innerWidth > 768 && e.target && (e.target as HTMLElement).closest(".detail-left-fixed")) {
-        return;
-      }
-
-      const scrollEl = getScrollElement();
-      const isAtBottom = scrollEl.scrollHeight - scrollEl.scrollTop <= scrollEl.clientHeight + 5;
-      const isAtTop = scrollEl.scrollTop <= 2;
-
-      if (isAtBottom && e.deltaY > 0) {
-        if (!bottomScrollLocked) {
-          bottomScrollLocked = true;
-          bottomScrollLockedTime = Date.now();
-          e.preventDefault();
-        } else {
-          if (Date.now() - bottomScrollLockedTime > 800) {
-            e.preventDefault();
-            triggerTransition(nextId);
-            bottomScrollLocked = false;
-          } else {
-            e.preventDefault();
-          }
-        }
-        topScrollLocked = false;
-      }
-      else if (isAtTop && e.deltaY < 0) {
-        if (!topScrollLocked) {
-          topScrollLocked = true;
-          topScrollLockedTime = Date.now();
-          e.preventDefault();
-        } else {
-          if (Date.now() - topScrollLockedTime > 800) {
-            e.preventDefault();
-            triggerTransition(prevId);
-            topScrollLocked = false;
-          } else {
-            e.preventDefault();
-          }
-        }
-        bottomScrollLocked = false;
-      } else {
-        topScrollLocked = false;
-        bottomScrollLocked = false;
-      }
-    });
-
-    // Touch Swipe Handlers for Mobile
-    let touchStartY = 0;
-    let topTouchLocked = false;
-    let topTouchLockedTime = 0;
-    let bottomTouchLocked = false;
-    let bottomTouchLockedTime = 0;
-
-    detailLayer.addEventListener("touchstart", (e) => {
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    detailLayer.addEventListener("touchmove", (e) => {
-      if (isTransitioning) return;
-      if (window.innerWidth <= 768) return; // Disable auto-transition on mobile
-
-      if (window.innerWidth > 768 && e.target && (e.target as HTMLElement).closest(".detail-left-fixed")) {
-        return;
-      }
-
-      const scrollEl = getScrollElement();
-      const touchEndY = e.touches[0].clientY;
-      const isAtBottom = scrollEl.scrollHeight - scrollEl.scrollTop <= scrollEl.clientHeight + 5;
-      const isAtTop = scrollEl.scrollTop <= 2;
-      const swipeDiff = touchStartY - touchEndY;
-
-      if (isAtBottom && swipeDiff > 30) {
-        if (!bottomTouchLocked) {
-          bottomTouchLocked = true;
-          bottomTouchLockedTime = Date.now();
-        } else {
-          if (Date.now() - bottomTouchLockedTime > 800) {
-            triggerTransition(nextId);
-            bottomTouchLocked = false;
-          }
-        }
-        topTouchLocked = false;
-      }
-      else if (isAtTop && swipeDiff < -30) {
-        if (!topTouchLocked) {
-          topTouchLocked = true;
-          topTouchLockedTime = Date.now();
-        } else {
-          if (Date.now() - topTouchLockedTime > 800) {
-            triggerTransition(prevId);
-            topTouchLocked = false;
-          }
-        }
-        bottomTouchLocked = false;
-      } else if (Math.abs(swipeDiff) > 5) {
-        topTouchLocked = false;
-        bottomTouchLocked = false;
-      }
-    });
+      cards.forEach((card, idx) => {
+        card.classList.toggle("is-hidden", idx >= 3);
+        relatedGrid.appendChild(card);
+      });
+    }
 
     // Keyboard ESC key handler to exit archive
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -394,7 +346,15 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
   .croquis-media-block.narrow-focus { max-width: 80%; margin-left: auto; }
 
   /* Left panel footer */
-  .detail-left-footer { margin-top: auto; }
+  /* footer keeps clear of the inquiry link, even on long projects */
+  .detail-left-footer { margin-top: auto; padding-top: 2.5rem; }
+  /* notes (annotation) are separated from the archive / copyright colophon by a hairline */
+  .detail-annotation {
+    font-size: var(--fs-1); color: var(--ink-4); line-height: var(--lh-4); word-break: keep-all; white-space: pre-line;
+    border-bottom: 1px solid var(--line-1); padding-bottom: 1.2rem; margin-bottom: 1.2rem;
+  }
+  /* mobile-only copy of the inquiry link + colophon (hidden on desktop) */
+  .detail-mobile-footer { display: none; }
   .croquis-issue-number { font-size: var(--fs-1); letter-spacing: 0.2em; color: var(--ink-5); font-weight: 500; text-transform: uppercase; text-align: left; margin-bottom: 0.4rem; }
   .croquis-copyright { font-size: var(--fs-1); color: var(--ink-5); letter-spacing: var(--ls-normal); line-height: var(--lh-2); text-align: left; }
 
@@ -404,12 +364,51 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
   .spec-label { font-weight: 500; color: var(--ink-5); letter-spacing: var(--ls-wide); }
   .spec-value { color: var(--ink-2); text-align: right; font-weight: 400; }
 
-  /* Project switching transitions */
-  .detail-left-fixed, .detail-right-scroll {
-    transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  /* Single inquiry CTA — small and understated */
+  .detail-inquiry-link {
+    display: inline-block;
+    font-size: var(--fs-3);
+    font-weight: 500;
+    color: var(--ink-3);
+    letter-spacing: var(--ls-snug);
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--line-2);
+    transition: color 0.4s ease, border-color 0.4s ease;
   }
-  .project-detail-layer.switching-project .detail-left-fixed { opacity: 0; transform: translateY(15px); }
-  .project-detail-layer.switching-project .detail-right-scroll { opacity: 0; transform: translateY(30px); }
+  .detail-inquiry-link:hover { color: var(--ink-1); border-bottom-color: var(--ink-1); }
+
+  /* Related works (thumbnail + title) */
+  .related-works { margin-top: 8rem; padding-top: 2rem; border-top: 1px solid var(--line-1); }
+  .related-label {
+    display: block; font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-wide);
+    color: var(--ink-4); margin-bottom: 1.8rem;
+  }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+  .related-card { display: flex; flex-direction: column; gap: 0.9rem; color: var(--ink-1); }
+  .related-card.is-hidden { display: none; }
+  .related-thumb { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background-color: var(--surface-2); }
+  .related-thumb img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform 0.55s var(--ease), filter 0.55s var(--ease);
+  }
+  .related-card:hover .related-thumb img { transform: scale(1.03); filter: brightness(0.92); }
+  .related-title { font-size: var(--fs-3); line-height: var(--lh-3); letter-spacing: var(--ls-snug); word-break: keep-all; }
+  .related-card:hover .related-title { color: var(--ink-3); }
+  .related-text { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+  .related-type { font-size: var(--fs-2); line-height: var(--lh-3); color: var(--ink-4); letter-spacing: var(--ls-snug); word-break: keep-all; }
+
+  /* Manual project navigation */
+  .project-pager {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-1);
+  }
+  /* no related works → the pager keeps the gallery separation itself */
+  .croquis-gallery-stream + .project-pager { margin-top: 8rem; }
+  .pager-link {
+    font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-wide); color: var(--ink-3);
+    transition: color 0.4s ease;
+  }
+  .pager-link:hover { color: var(--ink-strong); }
 
   /* Hide default layout footer inside this detail view */
   :global(footer.mmo-footer) { display: none !important; }
@@ -426,5 +425,19 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
       padding: 0.8rem 1.2rem; border: 1px solid var(--line-1); border-radius: var(--radius);
     }
     .croquis-gallery-stream { gap: 60px; }
+    .related-works { margin-top: 5rem; }
+    .project-pager { margin-top: 3rem; }
+    .croquis-gallery-stream + .project-pager { margin-top: 5rem; }
+    .related-grid { grid-template-columns: 1fr; gap: 1.2rem; }
+    .related-card { flex-direction: row; align-items: center; gap: 1rem; }
+    .related-thumb { width: 38%; flex-shrink: 0; }
+
+    /* inquiry link + colophon: hidden in the stacked top panel, shown at the very bottom instead */
+    .detail-left-fixed .detail-inquiry-link, .detail-left-fixed .detail-left-footer { display: none; }
+    .detail-mobile-footer {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 3rem;
+      margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--line-1);
+    }
+    .detail-mobile-colophon { width: 100%; }
   }
 </style>

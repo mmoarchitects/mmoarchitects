@@ -7,21 +7,19 @@ interface Props {
   title?: string;
   description?: string;
   activeTab?: 'projects' | 'about' | 'lab' | 'contact';
-  subTab?: 'modular' | 'solution';
+  subTab?: 'modular' | 'solution' | 'develop';
   ogImage?: string;
 }
 
 const {
   title = "MMO ARCHITECTS | 주식회사 엠엠오건축사사무소",
-  description = "물질과 방법론의 심도 있는 결합을 통해 공간의 예술 질서를 확립하는 KIRA 인증 건축사사무소. Architecture, Value-up, Branding 총괄.",
+  description = "조건(Matter)을 질문으로 삼고 설계·인허가·시공을 잇는 방법(Method)으로 공간의 질서를 세우는 KIRA 정회원 건축사사무소.",
   activeTab,
   subTab,
   ogImage = "/assets/og-default.png"
 } = Astro.props;
 
-// Location tag shown at the top-right of the header
 const isLab = activeTab === 'lab';
-const locationText = "SEOUL, KR";
 
 // Resolve absolute URLs (OG/canonical require them; Astro.site is set in astro.config.mjs)
 const siteOrigin = Astro.site ?? new URL('https://mmoarchitects.com');
@@ -180,7 +178,7 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
     body.modal-open { overflow: hidden; }
 
     /* 2. Common GNB Styles */
-    header {
+    .site-header {
       position: fixed; top: 0; left: 0; width: 100%;
       padding: 2.5rem 3rem; display: flex; justify-content: space-between; align-items: center;
       background: rgba(245, 244, 240, 0.92); z-index: 1000;
@@ -216,13 +214,10 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       font-size: var(--fs-3); letter-spacing: var(--ls-label); font-weight: 600; color: var(--ink-4); 
       display: flex; align-items: center; line-height: 1; 
     }
-    .nav-menu span.nav-lab-link {
-      cursor: default;
-    }
     .nav-menu a:hover, .nav-menu a.active, .nav-menu .nav-lab-link:hover, .nav-menu .nav-lab-link.active { color: var(--ink-strong); }
     .nav-right { font-size: var(--fs-2); color: var(--ink-5); letter-spacing: var(--ls-label); line-height: 1; display: flex; align-items: center; }
 
-    /* LNB Hover dropdown */
+    /* SERVICES dropdown — hover (pointer devices) or click/tap toggles it open */
     .nav-item-wrapper {
       position: relative;
       display: flex;
@@ -233,40 +228,60 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       align-items: center;
       line-height: 1;
     }
+    button.nav-services-toggle {
+      background: none; border: none; padding: 0; margin: 0;
+      cursor: pointer; font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-services-toggle .nav-caret {
+      display: inline-block; margin-left: 0.4rem; font-size: 0.7em;
+      transition: transform 0.3s var(--ease);
+    }
+    .nav-item-wrapper.is-open .nav-caret { transform: rotate(180deg); }
     .lnb-hover-menu {
       position: absolute;
       top: 100%;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       display: flex;
-      gap: 1.5rem;
+      flex-direction: column;
+      gap: 1.1rem;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.4s var(--ease);
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), visibility 0.4s;
       white-space: nowrap;
-      padding-top: 1rem;
+      margin-top: 1rem;
+      padding: 1.3rem 1.5rem;
+      background: rgba(245, 244, 240, 0.98);
+      border: 1px solid var(--line-1);
       z-index: 1010;
     }
-    .nav-item-wrapper:hover .lnb-hover-menu {
+    /* invisible bridge so the pointer can travel from SERVICES into the panel */
+    .lnb-hover-menu::before {
+      content: ''; position: absolute; left: 0; right: 0; top: -1rem; height: 1rem;
+    }
+    @media (hover: hover) and (min-width: 1101px) {
+      .nav-item-wrapper:hover .lnb-hover-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+    .nav-item-wrapper.is-open .lnb-hover-menu {
       opacity: 1;
       visibility: visible;
       transform: translateX(-50%) translateY(0);
     }
-    .nav-item-wrapper.active-parent .lnb-hover-menu {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
-    }
-    .lnb-hover-item {
-      font-size: var(--fs-2);
-      letter-spacing: var(--ls-label);
-      font-weight: 600;
-      color: var(--ink-4) !important;
+    .nav-menu .lnb-hover-item {
+      font-size: var(--fs-3);
+      letter-spacing: var(--ls-snug);
+      font-weight: 500;
+      color: var(--ink-3) !important;
       display: flex;
       align-items: center;
-      line-height: 1;
+      line-height: var(--lh-3);
     }
-    .lnb-hover-item.active, .lnb-hover-item:hover {
+    .nav-menu .lnb-hover-item.active, .nav-menu .lnb-hover-item:hover {
       color: var(--ink-strong) !important;
     }
 
@@ -285,8 +300,11 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
     }
 
     /* Lab sub-navigation — mirrors the About tab nav (same position + treatment) */
+    /* `--header-h` is measured live from the fixed header (see initHeaderOffset), so the
+       sub-nav always docks directly beneath it — including while the mobile second row
+       collapses on scroll. The rem values are only no-JS fallbacks. */
     .lab-tab-nav-wrapper {
-      position: sticky; top: 6.1rem;
+      position: sticky; top: var(--header-h, 6.1rem);
       background: rgba(245, 244, 240, 0.95);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       z-index: 99; border-bottom: 1px solid var(--line-1); width: 100%;
@@ -303,8 +321,11 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       transition: transform 0.4s var(--ease);
     }
     .lab-tab-link.active::after { transform: scaleX(1); transform-origin: left; }
+    @media (max-width: 1100px) {
+      .lab-tab-nav-wrapper { top: var(--header-h, 8.5rem); }
+      .site-header.scrolled + .lab-tab-nav-wrapper { top: var(--header-h, 5.3rem); }
+    }
     @media (max-width: 768px) {
-      .lab-tab-nav-wrapper { top: 8.5rem; }
       .lab-tab-nav { padding: 1rem 2rem; gap: 1.5rem; justify-content: center; }
     }
 
@@ -398,22 +419,22 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
 
     /* 4. Responsive Queries */
      @media (max-width: 1100px) {
-      header {
+      .site-header {
         padding: 1.5rem 2rem;
         flex-wrap: wrap;
         justify-content: space-between;
         transition: padding 0.35s ease;
       }
-      header.scrolled {
+      .site-header.scrolled {
         padding-bottom: 1.5rem;
       }
       .logo { order: 1; }
       .nav-right { order: 2; font-size: var(--fs-1); }
       .nav-menu {
-        order: 3; width: 100%; position: static; transform: none;
+        order: 3; width: 100%; position: relative; left: auto; top: auto; transform: none;
         margin-top: 1.2rem; justify-content: center; gap: 1.8rem;
       }
-      header.scrolled .nav-menu {
+      .site-header.scrolled .nav-menu {
         opacity: 0;
         visibility: hidden;
         max-height: 0;
@@ -421,32 +442,63 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
         pointer-events: none;
         overflow: hidden;
       }
+      /* the SERVICES panel anchors to the full-width menu row so it never runs off-screen */
+      .nav-item-wrapper { position: static; }
+      .lnb-hover-menu {
+        left: 50%;
+        width: max-content;
+        min-width: 14.5rem;
+        max-width: calc(100vw - 2.5rem);
+        align-items: center;
+        text-align: center;
+        white-space: normal;
+        padding: 0.95rem 1.25rem;
+        gap: 0.7rem;
+        margin-top: 0.7rem;
+      }
+      .nav-menu .lnb-hover-item {
+        justify-content: center; padding: 0.15rem 0;
+        font-size: var(--fs-3); line-height: var(--lh-3); letter-spacing: var(--ls-snug);
+      }
+    }
+    /* phones: keep the four GNB items on one row (SERVICES is wider than the old LAB) */
+    @media (max-width: 600px) {
+      .nav-menu { gap: 1.1rem; }
+      .nav-menu a, .nav-menu .nav-lab-link { font-size: var(--fs-2); letter-spacing: var(--ls-wide); }
     }
   </style>
   <Analytics />
 </head>
 <body>
   <!-- GNB Header -->
-  <header>
+  <header class="site-header">
     <div class="logo">
       <a href="/" class="logo-link">
         <span class="logo-title">MMO ARCHITECTS</span>
-        <span class="logo-sub">Design lab</span>
+        <span class="logo-sub">ARCHITECTURE &amp; DESIGN LAB</span>
       </a>
     </div>
-    <div class="nav-menu">
+    <nav class="nav-menu" aria-label="Main">
       <a href="/projects" class={activeTab === 'projects' ? 'active' : ''}>PROJECTS</a>
-      <div class="nav-item-wrapper">
-        <a href="/lab-modular" class={`nav-lab-link ${activeTab === 'lab' ? 'active' : ''}`}>LAB</a>
-        <div class="lnb-hover-menu">
-          <a href="/lab-modular" class={`lnb-hover-item ${subTab === 'modular' ? 'active' : ''}`}>MODULAR</a>
-          <a href="/lab-solution" class={`lnb-hover-item ${subTab === 'solution' ? 'active' : ''}`}>SOLUTION</a>
+      <div class="nav-item-wrapper" id="servicesNav">
+        <button
+          type="button"
+          class={`nav-lab-link nav-services-toggle ${activeTab === 'lab' ? 'active' : ''}`}
+          id="servicesToggle"
+          aria-expanded="false"
+          aria-controls="servicesMenu"
+          aria-haspopup="true"
+        >SERVICES<span class="nav-caret" aria-hidden="true">▾</span></button>
+        <div class="lnb-hover-menu" id="servicesMenu">
+          <a href="/lab-modular" class={`lnb-hover-item ${subTab === 'modular' ? 'active' : ''}`}>Modular : 모듈러 건축</a>
+          <a href="/lab-solution" class={`lnb-hover-item ${subTab === 'solution' ? 'active' : ''}`}>Solution : 용도변경 · 밸류업</a>
+          <a href="/lab-develop" class={`lnb-hover-item ${subTab === 'develop' ? 'active' : ''}`}>Develop : 개발 · 사업성 기획</a>
         </div>
       </div>
       <a href="/about" class={activeTab === 'about' ? 'active' : ''}>ABOUT</a>
       <a href="/contact" class={activeTab === 'contact' ? 'active' : ''}>CONTACT</a>
-    </div>
-    <div class="nav-right">{locationText}</div>
+    </nav>
+    <div class="nav-right"></div>
   </header>
 
   {isLab && (
@@ -454,6 +506,7 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       <div class="lab-tab-nav">
         <a href="/lab-modular" class={`lab-tab-link ${subTab === 'modular' ? 'active' : ''}`}>Modular</a>
         <a href="/lab-solution" class={`lab-tab-link ${subTab === 'solution' ? 'active' : ''}`}>Solution</a>
+        <a href="/lab-develop" class={`lab-tab-link ${subTab === 'develop' ? 'active' : ''}`}>Develop</a>
       </div>
     </nav>
   )}
@@ -471,11 +524,10 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       <!-- Left Column (60% width) -->
       <div class="footer-col-left">
         <p style="font-size: var(--fs-4); color: var(--ink-3); max-width: 480px; line-height: var(--lh-5); word-break: keep-all; margin: 0;">
-          엠엠오건축사사무소는 물질(Matter)과 방법론(Method)의 심도 있는 결합을 통해 공간의 최종적인 예술 질서(Order)를 확립합니다.
+          주식회사 엠엠오건축사사무소는 조건(Matter)을 질문으로 삼고, 설계·인허가·시공을 잇는 방법(Method)으로 공간의 질서(Order)를 만듭니다.
         </p>
-        <div class="footer-address-block">
-          주식회사 엠엠오건축사사무소 <br>
-          서울특별시 강서구, 대한민국
+        <div class="footer-copyright-block">
+          © 2026 MMO Architects. All rights reserved.
         </div>
       </div>
 
@@ -486,8 +538,10 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
           <a href="mailto:official@mmoarchitects.com" class="footer-email-link" onmouseover="this.style.color='var(--ink-4)'" onmouseout="this.style.color='var(--ink-1)'">official@mmoarchitects.com</a>
           <a href="https://instagram.com/mmoarchitects" target="_blank" class="footer-insta-link" onmouseover="this.style.color='var(--ink-4)'" onmouseout="this.style.color='var(--ink-1)'">@mmoarchitects</a>
         </div>
-        <div class="footer-copyright-block">
-          © 2026 MMO Architects. All rights reserved.
+        <div class="footer-address-block">
+          주식회사 엠엠오건축사사무소<br>
+          Registered Architect (KIRA)<br>
+          GANGSEOGU SEOUL, KR
         </div>
       </div>
     </div>
@@ -495,7 +549,7 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
 
   <script>
     function initScrollHeader() {
-      const header = document.querySelector('header');
+      const header = document.querySelector('header.site-header') as HTMLElement | null;
       if (!header) return;
       
       let lastScrollY = window.scrollY;
@@ -527,8 +581,84 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       }, { once: true });
     }
 
+    // Keep `--header-h` equal to the fixed header's live height so sticky sub-navs
+    // (LAB tabs) dock exactly beneath it, even while the mobile 2nd row collapses.
+    function initHeaderOffset() {
+      const header = document.querySelector('header.site-header') as HTMLElement | null;
+      if (!header) return;
+      const root = document.documentElement;
+      const labTabs = document.querySelector('.lab-tab-nav-wrapper') as HTMLElement | null;
+      const sync = () => {
+        root.style.setProperty('--header-h', `${header.getBoundingClientRect().height}px`);
+        // LAB pages: sub-navs that stick below the LAB tabs read this too
+        if (labTabs) root.style.setProperty('--lab-tab-h', `${labTabs.getBoundingClientRect().height}px`);
+      };
+      sync();
+      if (typeof ResizeObserver === 'undefined') {
+        window.addEventListener('resize', sync);
+        document.addEventListener('astro:before-swap', () => window.removeEventListener('resize', sync), { once: true });
+        return;
+      }
+      const ro = new ResizeObserver(sync);
+      ro.observe(header);
+      if (labTabs) ro.observe(labTabs);
+      document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true });
+    }
+
+    // SERVICES dropdown: hover opens it on desktop (CSS); click / tap / keyboard toggles it
+    // everywhere. The toggle is a <button>, so tapping it never navigates away.
+    function initServicesMenu() {
+      const wrapper = document.getElementById('servicesNav');
+      const toggle = document.getElementById('servicesToggle');
+      const header = document.querySelector('header.site-header') as HTMLElement | null;
+      if (!wrapper || !toggle) return;
+
+      const setOpen = (open: boolean) => {
+        wrapper.classList.toggle('is-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(!wrapper.classList.contains('is-open'));
+      });
+
+      const onDocClick = (e: Event) => {
+        if (!wrapper.contains(e.target as Node)) setOpen(false);
+      };
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && wrapper.classList.contains('is-open')) {
+          setOpen(false);
+          toggle.focus();
+        }
+      };
+      const onFocusOut = (e: FocusEvent) => {
+        if (!wrapper.contains(e.relatedTarget as Node)) setOpen(false);
+      };
+      // the mobile 2nd row hides on scroll-down — close the panel with it
+      const headerObserver = header ? new MutationObserver(() => {
+        if (header.classList.contains('scrolled')) setOpen(false);
+      }) : null;
+      headerObserver?.observe(header as HTMLElement, { attributes: true, attributeFilter: ['class'] });
+
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onKey);
+      wrapper.addEventListener('focusout', onFocusOut);
+
+      document.addEventListener('astro:before-swap', () => {
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onKey);
+        headerObserver?.disconnect();
+      }, { once: true });
+    }
+
     // Run on initial load and subsequent navigation page transitions
-    document.addEventListener('astro:page-load', initScrollHeader);
+    document.addEventListener('astro:page-load', () => {
+      initScrollHeader();
+      initHeaderOffset();
+      initServicesMenu();
+    });
   </script>
   <SpeedInsights />
 </body>

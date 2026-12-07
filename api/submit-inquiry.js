@@ -2,6 +2,10 @@ export const config = {
   runtime: 'edge',
 };
 
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
 export default async function handler(request) {
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
@@ -14,11 +18,25 @@ export default async function handler(request) {
     const body = await request.json();
     const { name, location, program, scale, timeline, contact, message } = body;
 
+    // Consultation type chosen inline in the essay form (value + human-readable label)
+    const INTENT_LABELS = {
+      'create': '신축 설계',
+      'value-up': '리모델링 · 밸류업',
+      'solution-legal': '용도변경 · 법규 사전 검토',
+      'modular': '모듈러 건축',
+      'develop': '개발 · 사업성 기획',
+      'unknown': '아직 정해지지 않은 공간',
+    };
+    const intent = typeof body.intent === 'string' ? body.intent.trim() : '';
+    const intentLabel = (typeof body.intentLabel === 'string' && body.intentLabel.trim())
+      || INTENT_LABELS[intent]
+      || '미지정';
+
     const apiKey = process.env.RESEND_API_KEY;
 
     if (!apiKey) {
       console.warn('[EMAIL WARNING] RESEND_API_KEY is not defined in environment variables. Email dispatch is running in MOCK mode.');
-      console.log(`[CONTENT] Name: ${name}, Location: ${location}, Program: ${program}, Scale: ${scale}, Timeline: ${timeline}, Contact: ${contact}, Message: ${message}`);
+      console.log(`[CONTENT] Intent: ${intentLabel} (${intent}), Name: ${name}, Location: ${location}, Program: ${program}, Scale: ${scale}, Timeline: ${timeline}, Contact: ${contact}, Message: ${message}`);
       
       return new Response(JSON.stringify({ 
         success: false, 
@@ -39,9 +57,10 @@ export default async function handler(request) {
       body: JSON.stringify({
         from: 'MMO Inquiry <inquiry@mmoarchitects.com>',
         to: ['official@mmoarchitects.com'],
-        subject: `[MMO 건축문의] ${name}님 - ${program}`,
+        subject: `[MMO 건축문의] [${intentLabel}] ${name}님 - ${program}`,
         html: `
           <h2>새로운 건축/디자인 문의가 접수되었습니다.</h2>
+          <p><strong>상담 유형:</strong> ${escapeHtml(intentLabel)}${intent ? ` (${escapeHtml(intent)})` : ''}</p>
           <p><strong>이름:</strong> ${name}</p>
           <p><strong>위치/대지:</strong> ${location}</p>
           <p><strong>용도/프로그램:</strong> ${program}</p>

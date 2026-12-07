@@ -1,0 +1,196 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// When to start — the questions that usually bring people to a feasibility study
+const whenToStart = [
+  { title: "매입·임차 전 사전 타당성 검토", desc: "땅이나 건물 계약 전에 목적한 용도, 허가 가능성, 예상 규모가 성립하는지 먼저 확인합니다." },
+  { title: "신축 vs 리모델링·밸류업 비교", desc: "기존 건물을 철거하고 새로 짓는 편이 나은지, 대수선·용도변경으로 되살리는 편이 유리한지 대안별로 비교합니다." },
+  { title: "보유 부지 프로그램·수익 모델 기획", desc: "주거·근생·업무·스테이·복합시설 등 대지 여건과 주변 맥락에 맞는 공간 구성과 운영 방향을 잡습니다." },
+  { title: "개략 규모·추진 일정 가늠", desc: "건폐율·용적률과 일조·주차 기준을 반영한 예상 연면적과 전체 인허가·사업 일정을 정리합니다." },
+];
+
+// Scope of the feasibility study
+const scope = [
+  { title: "법규·규모 스터디", en: "Zoning & Mass Study", desc: "용도지역·지구, 건폐율·용적률, 건축선·일조권·부설주차장 기준을 반영한 최대 가능 규모 및 대안별 볼륨 검토." },
+  { title: "프로그램·조닝 기획", en: "Program & Zoning", desc: "층별·실별 용도 배치, 진입 동선, 임대·운영 단위 설정 등 공간의 사업적·사용성 구조 설계." },
+  { title: "사업 방향 및 실행 전략", en: "Development Direction", desc: "신축·리모델링·모듈러 등 실행 방식을 선정하고, 본 설계 및 인허가 착수를 위한 건축적 전제와 일정을 수립." },
+];
+
+// Process
+const process = [
+  { title: "현황·목표 정리", desc: "대지·건축물 조건과 의뢰 목적·예산 범위 확인" },
+  { title: "법규·가능 규모 검토", desc: "용도지역, 건축 기준, 선행 인허가(개발행위 등) 변수 분석" },
+  { title: "대안 비교·프로그램 제안", desc: "규모·배치·용도 대안 비교 및 사업 방향 도출" },
+  { title: "실행 연계 (설계 · 밸류업 · 모듈러)", desc: "결정된 방향에 맞춰 신축 설계(Create), 용도변경·리모델링(LAB:Solution), 또는 모듈러(LAB:Modular) 단계로 연결" },
+];
+
+// Where the study leads next
+const nextSteps = [
+  { label: "Create", desc: "신축 설계", href: "/projects?axis=create" },
+  { label: "LAB:Solution", desc: "용도변경 · 리모델링 · 밸류업", href: "/lab-solution" },
+  { label: "LAB:Modular", desc: "모듈러 건축", href: "/lab-modular" },
+];
+---
+
+<Layout
+  title="LAB:Develop — MMO ARCHITECTS"
+  description="법규 검토·규모 산정·프로그램 기획·사업성 분석을 한 흐름으로 묶어, 무엇을 지을지 정하기 전 단계의 의사결정 기준을 정리합니다."
+  activeTab="lab"
+  subTab="develop"
+>
+  <section id="lab-develop">
+    <span class="section-label"><span class="lab-ns">LAB:</span>Develop</span>
+    <div class="positioning-statement">
+      <h2>땅과 건물이 있지만, 무엇을 지을지 정하기 전 단계부터 함께 봅니다.</h2>
+      <p>설계 도면을 그리기 전에 먼저 답해야 할 질문이 있습니다. 이 땅에 어떤 규모와 용도가 가능한지, 신축과 밸류업 중 무엇이 유리한지, 사업 구조가 성립하는지 — LAB:Develop은 법규 검토·규모 산정·프로그램 기획·사업성 분석을 한 흐름으로 묶어 의사결정의 기준을 정리합니다.</p>
+    </div>
+
+    <!-- WHEN TO START -->
+    <div class="sub-section-title" style="margin-bottom: 1.5rem;">이런 고민에서 출발합니다 <span class="label-en">When to Start</span></div>
+    <div class="benefit-grid" style="margin-bottom: 8rem;">
+      {whenToStart.map((item, i) => (
+        <div class="benefit-item">
+          <span class="benefit-no">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="benefit-title">{item.title}</h3>
+          <p class="benefit-desc">{item.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- SCOPE -->
+    <div class="sub-section-title">주요 검토 범위 <span class="label-en">Scope of Feasibility Study</span></div>
+    <div class="mmo-strip-grid grid-3" style="margin-bottom: 8rem;">
+      {scope.map((item, i) => (
+        <div class="strip-item">
+          <span class="strip-num">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="strip-title">{item.title}</h3>
+          <span class="strip-en">{item.en}</span>
+          <p class="strip-desc">{item.desc}</p>
+        </div>
+      ))}
+    </div>
+
+    <!-- PROCESS -->
+    <div class="sub-section-title" style="margin-bottom: 1.5rem;">진행 순서 <span class="label-en">Process</span></div>
+    <ol class="process-list" style="margin-bottom: 8rem;">
+      {process.map((step, i) => (
+        <li class="process-item">
+          <span class="process-no">{String(i + 1).padStart(2, '0')}</span>
+          <span class="process-title">{step.title}</span>
+          <span class="process-desc">{step.desc}</span>
+        </li>
+      ))}
+    </ol>
+
+    <!-- NEXT STEPS & CTA -->
+    <div class="sub-section-title" style="margin-bottom: 1.5rem;">검토 이후의 연결 <span class="label-en">Next Step</span></div>
+    <p class="section-lead">검토로 방향이 정해지면, 같은 팀이 그 방향에 맞는 실행 단계로 이어서 진행합니다.</p>
+    <div class="next-links" style="margin-bottom: 6rem;">
+      {nextSteps.map(n => (
+        <a href={n.href} class="next-link">
+          <span class="next-link-label">{n.label}</span>
+          <span class="next-link-desc">{n.desc}</span>
+          <span class="next-link-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="cta-banner">
+      <a href="/contact?intent=develop" class="poetic-cta-link">대지·건물 조건과 함께 사업성 검토 문의하기 ➔</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Page specific styles — shared language with /lab-modular and /lab-solution */
+  section { padding: 12rem 3rem 6rem 3rem; max-width: 1400px; margin: 0 auto; }
+  .section-label {
+    font-size: var(--fs-10);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-snug);
+    color: var(--ink-1);
+    margin-bottom: 4rem;
+    display: block;
+    border-bottom: 1px solid var(--ink-1);
+    padding-bottom: 1rem;
+  }
+  .section-label .lab-ns {
+    font-size: 0.44em;
+    font-weight: 600;
+    letter-spacing: var(--ls-wide);
+    color: var(--ink-4);
+    margin-right: 0.35rem;
+  }
+  .positioning-statement { max-width: 960px; margin-bottom: 7rem; }
+  .positioning-statement h2 { font-size: var(--fs-11); font-weight: 400; line-height: var(--lh-3); margin-bottom: 1.5rem; word-break: keep-all; }
+  .positioning-statement p { font-size: var(--fs-6); color: var(--ink-3); line-height: var(--lh-5); margin-left: 1rem; word-break: keep-all; text-wrap: pretty; }
+
+  .section-lead { font-size: var(--fs-5); color: var(--ink-3); margin-bottom: 3rem; line-height: var(--lh-5); word-break: keep-all; text-wrap: pretty; padding-left: 1rem; max-width: 960px; }
+  .sub-section-title { font-size: var(--fs-7); font-weight: 700; letter-spacing: var(--ls-normal); color: var(--ink-1); margin-bottom: 3rem; word-break: keep-all; }
+
+  /* When to start — 4 columns */
+  .benefit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; padding-left: 1rem; margin-top: 2.5rem; }
+  .benefit-item { border-top: none; padding-top: 0; }
+  .benefit-no { display: block; font-size: var(--fs-3); font-weight: 700; color: var(--ink-4); letter-spacing: var(--ls-wide); margin-bottom: 0.8rem; }
+  .benefit-title { font-size: var(--fs-6); font-weight: 600; color: var(--ink-1); line-height: var(--lh-3); margin-bottom: 0.6rem; word-break: keep-all; }
+  .benefit-desc { font-size: var(--fs-4); color: var(--ink-3); line-height: var(--lh-4); word-break: keep-all; text-wrap: pretty; }
+
+  /* Scope — 3 columns */
+  .mmo-strip-grid { display: grid; gap: 5rem; padding-left: 1rem; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .strip-item { display: flex; flex-direction: column; }
+  .strip-num { font-family: serif; font-style: italic; font-size: var(--fs-8); color: var(--ink-1); margin-bottom: 1.2rem; }
+  .strip-title { font-size: var(--fs-8); font-weight: 600; line-height: var(--lh-3); margin-bottom: 0.3rem; word-break: keep-all; }
+  .strip-en { font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-wide); color: var(--ink-4); margin-bottom: 0.9rem; }
+  .strip-desc { font-size: var(--fs-4); color: var(--ink-3); line-height: var(--lh-4); word-break: keep-all; text-wrap: pretty; }
+
+  /* Process — numbered rows (same rhythm as the partner criteria list on /lab-modular) */
+  .process-list { list-style: none; padding-left: 1rem; max-width: 1100px; }
+  .process-list::before { content: ''; display: block; border-top: 1px solid var(--ink-1); }
+  .process-item {
+    display: grid; grid-template-columns: 2.6rem minmax(12rem, 18rem) 1fr; gap: 1rem; align-items: baseline;
+    padding: 1.3rem 0; border-bottom: 1px solid var(--line-1);
+  }
+  .process-no { font-size: var(--fs-3); font-weight: 700; color: var(--ink-strong); letter-spacing: var(--ls-wide); }
+  .process-title { font-size: var(--fs-5); font-weight: 600; color: var(--ink-1); word-break: keep-all; line-height: var(--lh-3); }
+  .process-desc { font-size: var(--fs-4); color: var(--ink-3); line-height: var(--lh-4); word-break: keep-all; text-wrap: pretty; }
+
+  /* Next step links */
+  .next-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; padding-left: 1rem; }
+  .next-link {
+    display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 1rem; row-gap: 0.3rem;
+    border-top: 1px solid var(--ink-1); padding-top: 1.1rem; color: var(--ink-1);
+  }
+  .next-link-label { font-size: var(--fs-6); font-weight: 600; letter-spacing: var(--ls-snug); }
+  .next-link-desc { grid-column: 1; font-size: var(--fs-4); color: var(--ink-3); word-break: keep-all; }
+  .next-link-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: start; font-size: var(--fs-5); color: var(--ink-4); transition: transform 0.45s var(--ease), color 0.45s ease; }
+  .next-link:hover .next-link-label { color: var(--ink-3); }
+  .next-link:hover .next-link-arrow { color: var(--ink-1); transform: translateX(4px); }
+
+  /* CTA banner — right aligned, as on /lab-solution */
+  .cta-banner {
+    border-top: 1px solid var(--line-1);
+    padding-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .poetic-cta-link { display: inline-block; font-size: var(--fs-4); font-weight: 600; letter-spacing: var(--ls-wide); padding-bottom: 0.4rem; border-bottom: 1px solid var(--ink-strong); transition: all 0.55s var(--ease); cursor: pointer; }
+  .poetic-cta-link:hover { color: var(--ink-3); border-bottom: 1px solid var(--ink-3); padding-right: 0.5rem; }
+
+  @media (max-width: 1100px) {
+    section { padding-top: 8rem; }
+    .benefit-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .mmo-strip-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .next-links { grid-template-columns: 1fr; gap: 1.2rem; }
+  }
+
+  @media (max-width: 768px) {
+    .benefit-grid { grid-template-columns: 1fr; }
+    .process-item { grid-template-columns: 2.2rem 1fr; }
+    .process-desc { grid-column: 2; }
+    .cta-banner { align-items: flex-start; text-align: left; }
+  }
+</style>

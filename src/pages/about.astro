@@ -55,7 +55,7 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <div>
             <h3>The Order of Space</h3>
-            <p>인허가 조례의 행정적인 부분부터 실제 시공의 정밀한 디테일까지, 모든 선과 면에는 구조적인 이유가 존재합니다. 우리는 쓰임새가 명확하고 비례감이 살아 있는 완벽한 물리적 공간 질서(Order)를 수립합니다.</p>
+            <p>인허가 조례의 행정적인 부분부터 실제 시공의 정밀한 디테일까지, 모든 선과 면에는 구조적인 이유가 존재합니다. 우리는 쓰임새가 명확하고 비례감이 살아 있는 완전한 공간 질서(Order)를 수립합니다.</p>
           </div>
         </div>
 
@@ -152,7 +152,7 @@ import Layout from '../layouts/Layout.astro';
               <span class="service-pill">Value-Up</span>
             </div>
             <p class="service-one-line">기존 공간의 가치를 높입니다.</p>
-            <p class="service-detail">리모델링과 대수선을 통해 낡은 공간의 숨겨진 잠재력을 들어내고, 용도변경을 포함해 새로운 시간의 의미를 부여합니다.</p>
+            <p class="service-detail">리모델링과 대수선을 통해 낡은 공간의 숨겨진 잠재력을 드러내고, 용도변경을 포함해 새로운 시간의 의미를 부여합니다.</p>
           </div>
           <div class="service-item">
             <span class="service-code">03</span>
@@ -280,10 +280,32 @@ import Layout from '../layouts/Layout.astro';
       document.getElementById('about-connect')
     ];
     const tabLinks = document.querySelectorAll('.about-tab-link');
+    const header = document.querySelector('header.site-header') as HTMLElement | null;
+    const root = document.documentElement;
+
+    // --about-top: header height at rest (skip while the mobile GNB is collapsed by scrolling)
+    // --about-tab-h: the tab bar's own height (one or two rows) for anchor landing
+    const syncOffsets = () => {
+      if (header && !header.classList.contains('scrolled')) {
+        root.style.setProperty('--about-top', `${header.getBoundingClientRect().height}px`);
+      }
+      root.style.setProperty('--about-tab-h', `${(tabsWrapper as HTMLElement).getBoundingClientRect().height}px`);
+    };
+    syncOffsets();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncOffsets);
+      if (header) ro.observe(header);
+      ro.observe(tabsWrapper);
+      document.addEventListener('astro:before-swap', () => {
+        ro.disconnect();
+        root.style.removeProperty('--about-top');
+        root.style.removeProperty('--about-tab-h');
+      }, { once: true });
+    }
 
     function onScroll() {
-      // Offset for detection (GNB header + tab nav is about 160px on desktop)
-      const offset = 220; 
+      // Detection line: just below the docked tab bar
+      const offset = (tabsWrapper as HTMLElement).getBoundingClientRect().bottom + 60;
       const scrollPos = window.scrollY + offset;
       
       let activeId = '';
@@ -345,12 +367,7 @@ import Layout from '../layouts/Layout.astro';
      The three lower sections carry only a light top padding so a tab click lands
      right on the section's own heading rather than in a band of empty space. */
   #about-intro, #about-philosophy, #services, #about-conclusion, #about-connect {
-    scroll-margin-top: 9.5rem;
-  }
-  @media (max-width: 768px) {
-    #about-intro, #about-philosophy, #services, #about-conclusion, #about-connect {
-      scroll-margin-top: 11.5rem;
-    }
+    scroll-margin-top: calc(var(--header-h, 6.1rem) + var(--about-tab-h, 3.6rem) + 1.5rem);
   }
 
   .section-label { 
@@ -366,9 +383,14 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* TAB NAVIGATION */
+  /* Docks directly under the fixed GNB (same as the LAB tabs). The wrapper also starts below
+     the header in the document flow (margin-top), so the intro never slides underneath it.
+     --about-top holds the header height measured at rest (not the collapsed mobile header),
+     so the page doesn't jump when the GNB collapses on scroll. */
   .about-tab-nav-wrapper {
     position: sticky;
-    top: 6.1rem;
+    top: var(--header-h, 6.1rem);
+    margin-top: var(--about-top, var(--header-h, 6.1rem));
     background: rgba(245, 244, 240, 0.95);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -414,7 +436,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* ABOUT INTRO (MANIFESTO) */
-  #about-intro { padding-bottom: 4rem; }
+  #about-intro { padding-top: 6rem; padding-bottom: 4rem; }
   #about-philosophy { padding-top: 4rem; }
   .about-intro-container { max-width: 950px; text-align: left; }
   .lead-text { font-size: var(--fs-10); font-weight: 500; line-height: var(--lh-4); color: var(--ink-1); word-break: keep-all; }
@@ -599,7 +621,7 @@ import Layout from '../layouts/Layout.astro';
   }
   @media (max-width: 1100px) {
     section { padding: 8rem 3rem 4rem 3rem; }
-    #about-intro { padding-top: 8rem; padding-bottom: 4rem; }
+    #about-intro { padding-top: 6rem; padding-bottom: 4rem; }
     #about-philosophy { padding-top: 3rem; }
     #services { padding-top: 3rem; }
     #about-conclusion { padding-top: 5.5rem; padding-bottom: 2rem; }
@@ -619,13 +641,18 @@ import Layout from '../layouts/Layout.astro';
     .founder-profile .name { font-size: var(--fs-5); }
     .founder-profile .label, .founder-profile .timeline li { font-size: var(--fs-3); }
 
-    .about-tab-nav-wrapper {
-      top: 8.5rem; /* Adjusted for mobile GNB layout */
-    }
+    #about-intro { padding-top: 3.5rem; }
+    /* five tabs wrap onto (at most) two centred rows; no phrase breaks mid-way */
     .about-tab-nav {
-      padding: 1rem 2rem;
-      gap: 1.5rem;
+      flex-wrap: wrap;
       justify-content: center;
+      gap: 0.65rem 1.4rem;
+      padding: 0.85rem 1.25rem;
+    }
+    .about-tab-link {
+      white-space: nowrap;
+      font-size: var(--fs-1);
+      letter-spacing: 0.12em;
     }
     .lead-text { font-size: var(--fs-8); }
     .philosophy-intro-row h2 { font-size: var(--fs-12); }

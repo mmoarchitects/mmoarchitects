@@ -1,0 +1,68 @@
+[
+  {
+    "id": "case-001",
+    "region": "서울시 강서구",
+    "fromUse": "도시형생활주택 (원룸형)",
+    "toUse": "도시형생활주택 (아파트형)",
+    "size": "23호실",
+    "category": "주거",
+    "scope": [],
+    "procedure": "기재사항변경",
+    "internalNote": "원룸형아파트 → 아파트형주택"
+  },
+  {
+    "id": "case-002",
+    "region": "서울시 강서구",
+    "fromUse": "휴게음식점",
+    "toUse": "일반음식점",
+    "size": "145㎡",
+    "category": "상업",
+    "scope": [],
+    "procedure": "기재사항변경",
+    "internalNote": "제1종 근린생활시설 → 제2종 근린생활시설"
+  },
+  {
+    "id": "case-003",
+    "region": "성남시 분당구 (판교)",
+    "fromUse": "수리점",
+    "toUse": "복합유통게임제공업소",
+    "size": "129㎡",
+    "category": "상업",
+    "scope": [],
+    "procedure": "건축물 명칭 변경",
+    "internalNote": ""
+  },
+  {
+    "id": "case-004",
+    "region": "성남시 분당구 (판교)",
+    "fromUse": "수리점",
+    "toUse": "휴게음식점",
+    "size": "148㎡",
+    "category": "상업",
+    "scope": [],
+    "procedure": "",
+    "internalNote": ""
+  },
+  {
+    "id": "case-005",
+    "region": "서울시 종로구",
+    "fromUse": "여관",
+    "toUse": "일반음식점",
+    "size": "150㎡",
+    "category": "상업",
+    "scope": ["대수선 포함"],
+    "procedure": "용도변경",
+    "internalNote": "숙박시설 → 제2종 근린생활시설, 용도변경 + 대수선"
+  },
+  {
+    "id": "case-006",
+    "region": "인천 송도",
+    "fromUse": "의원",
+    "toUse": "학원",
+    "size": "509㎡",
+    "category": "교육",
+    "scope": [],
+    "procedure": "",
+    "internalNote": ""
+  }
+]
