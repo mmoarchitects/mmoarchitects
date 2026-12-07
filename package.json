@@ -1,16 +1,14 @@
 {
-  "name": "mmo-architects",
+  "name": "mmo-architects-homepage",
   "version": "1.0.0",
-  "description": "MMO ARCHITECTS Website Portfolio",
+  "description": "mmo architects homepage — MMO ARCHITECTS website portfolio",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "icloud:push": "node scripts/sync-icloud.js push",
-    "icloud:pull": "node scripts/sync-icloud.js pull"
+    "astro": "astro"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

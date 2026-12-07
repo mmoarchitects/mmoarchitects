@@ -1,6 +1,6 @@
-import projectsData from '../data/projects.json';
+import projectsData from '../../content/projects.json';
 
-// Shape of an entry in src/data/projects.json. Optional legacy fields (blueprint, description, …)
+// Shape of an entry in content/projects.json. Optional legacy fields (blueprint, description, …)
 // are read defensively by the pages, so they are declared here to keep strict type-checking clean.
 export type GalleryItem = string | { src: string };
 
@@ -17,7 +17,8 @@ export interface ProjectRecord {
   spec?: Record<string, string | undefined>;
   gallery?: GalleryItem[];
   annotation?: string;
-  vimeo?: string;
+  /** One Vimeo link, or several. The /projects list shows ONE (random) as its video card; the project page shows all. */
+  vimeo?: string | string[];
   /** Gallery file names never used as the image when this project is the home-page top showcase
    *  (they still appear in Selected Works, the archive and the project page). */
   heroExclude?: string[];

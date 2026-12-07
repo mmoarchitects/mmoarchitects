@@ -213,20 +213,20 @@ const cleanDescription = rawDescription.replace(/\s+/g, ' ').trim().slice(0, 160
           )
         ))}
 
-        {project.vimeo && (
+        {(Array.isArray(project.vimeo) ? project.vimeo : project.vimeo ? [project.vimeo] : []).map((v, vi) => (
           <div class="croquis-media-block">
             <div class="croquis-image-frame" style="aspect-ratio: 16/9; background-color: var(--surface-ink); position: relative;">
               <iframe 
-                src={getVimeoEmbedUrl(project.vimeo)} 
+                src={getVimeoEmbedUrl(v)} 
                 style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" 
                 frameborder="0" 
                 allow="autoplay; fullscreen; picture-in-picture" 
                 allowfullscreen>
               </iframe>
             </div>
-            <span class="croquis-caption">Fig {mediaBlocks.length + 1}. Cinematic Sketch (Vimeo Video)</span>
+            <span class="croquis-caption">Fig {mediaBlocks.length + vi + 1}. Cinematic Sketch (Vimeo Video)</span>
           </div>
-        )}
+        ))}
       </div>
 
       {relatedPool.length > 0 && (

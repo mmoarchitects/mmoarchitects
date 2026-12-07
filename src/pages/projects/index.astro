@@ -72,15 +72,19 @@ const pickThumbUrl = (proj: (typeof projectsData)[number]) => {
   return getProjectAssetPath(proj.id, selectedThumb || proj.blueprint || "");
 };
 
+// `vimeo` may hold several links; the list page shows just one of them, picked at random.
+const vimeoList = (v: unknown): string[] => (Array.isArray(v) ? v : v ? [v] : []).map(String).filter(Boolean);
+const pickVimeo = (v: unknown) => { const l = vimeoList(v); return l.length ? l[Math.floor(Math.random() * l.length)] : ""; };
+
 const cardSources = projectsData.flatMap(proj => [
   { proj, isVideoCard: false },
-  ...(proj.vimeo ? [{ proj, isVideoCard: true }] : []),
+  ...(vimeoList(proj.vimeo).length ? [{ proj, isVideoCard: true }] : []),
 ]);
 
 let currentColumnSpace = 0;
 const projects = cardSources.map(({ proj, isVideoCard }, index) => {
   const thumbUrl = isVideoCard ? "" : pickThumbUrl(proj);
-  const vimeoUrl = isVideoCard ? getVimeoEmbedUrl(proj.vimeo) : "";
+  const vimeoUrl = isVideoCard ? getVimeoEmbedUrl(pickVimeo(proj.vimeo)) : "";
 
   // Determine size and space presets
   const randomSize = sizePresets[Math.floor(Math.random() * sizePresets.length)];

@@ -1,4 +1,4 @@
-import projectsData from '../data/projects.json';
+import projectsData from '../../content/projects.json';
 
 const SITE_URL = 'https://mmoarchitects.com';
 
