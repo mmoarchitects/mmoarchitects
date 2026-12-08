@@ -397,7 +397,7 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
     sidebar?.addEventListener("focusin", openSidebar);
     sidebar?.addEventListener("focusout", () => scheduleClose());
     sidebar?.addEventListener("click", () => {
-      if (window.innerWidth <= 768) return;
+      if (window.innerWidth <= 767) return;
       if (!window.matchMedia("(hover: none)").matches) return;
       openSidebar();
       scheduleClose(CLOSE_DELAY * 2.5);
@@ -460,7 +460,7 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
       if (labelSpan) {
         labelSpan.textContent = `: ${labelText}`;
       }
-      if (collapseMobile && window.innerWidth <= 768) {
+      if (collapseMobile && window.innerWidth <= 767) {
         filterListUl.classList.remove("is-open");
         const arrow = mobileHeader?.querySelector(".toggle-arrow");
         if (arrow) {
@@ -746,16 +746,18 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
   }
 
   /* Responsive layout overrides */
-  /* Tablet (769–1100px): same sidebar as PC (hover, delayed close), grid drops to 2 columns */
+  /* Tablet (768–1100px): same sidebar as PC (hover, delayed close), grid drops to 2 columns */
   @media (max-width: 1100px) {
-    .grid-track { grid-template-columns: repeat(2, 1fr); row-gap: 120px; }
+    .grid-track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 80px; column-gap: 2rem; }
+    .masonry-infinite-wrapper { min-width: 0; flex: 1 1 0%; max-width: none; }
+    .project-card { min-width: 0; }
     .project-card.colspan-3, .project-card.colspan-2 { grid-column: span 1 !important; }
     .grid-spacer { display: none !important; }
     .space-tight, .space-medium, .space-wide { padding: 0; margin-top: 0; }
   }
 
-  /* Mobile (≤768px): the category bar sticks under the header, since the grid loops forever */
-  @media (max-width: 768px) {
+  /* Phone (≤767px): the category bar sticks under the header, since the grid loops forever */
+  @media (max-width: 767px) {
     .portfolio-container { 
       flex-direction: column; 
       padding-top: var(--header-h, 7.4rem);

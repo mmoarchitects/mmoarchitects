@@ -629,23 +629,25 @@ const valueUpWorks = projectsData
   .case-tag { font-size: var(--fs-1); font-weight: 600; letter-spacing: var(--ls-wide); color: var(--ink-3); border: 1px solid var(--line-2); padding: 0.15rem 0.5rem; border-radius: var(--radius); white-space: nowrap; }
 
   @media (max-width: 1100px) {
-    section { padding-top: 8rem; }
+    section { padding: 8rem var(--gutter) 5rem var(--gutter); }
     .flow-group { padding-left: 0; border-left: none; margin-bottom: 6rem; }
     .flow-group::before { display: none; }
     .flow-phase-badge { margin-bottom: 2rem; }
     .mmo-strip-grid { grid-template-columns: 1fr; gap: 3rem; }
-    .solutions-split-container { gap: 2.5rem; }
+    .solutions-split-container { grid-template-columns: 1fr; gap: 2.5rem; }
+    .matrix-wrap { position: static; }
     .checklist-grid { grid-template-columns: 1fr 1fr; }
     .works-grid { grid-template-columns: 1fr 1fr; }
     .grid-4 { grid-template-columns: 1fr 1fr; }
-    .cases-ledger .col-cat { width: 8.5rem; }
-    .cases-ledger .col-region { width: 11rem; }
+    .cases-ledger { table-layout: fixed; word-break: keep-all; overflow-wrap: anywhere; }
+    .cases-ledger .col-cat { width: 7.5rem; }
+    .cases-ledger .col-region { width: 8.5rem; }
+    .cases-ledger .col-size { width: 6rem; }
+    .decision-rule { grid-template-columns: 1fr; }
     .track-jump-note { display: none; }
   }
 
   @media (max-width: 767px) {
-    .solutions-split-container { grid-template-columns: 1fr; }
-    .matrix-wrap { position: static; }
     .checklist-grid { grid-template-columns: 1fr; }
     .works-grid, .grid-4 { grid-template-columns: 1fr; }
     /* ledger rows become stacked records: meta line (No · 구분 · 소재지 · 규모) over the change */

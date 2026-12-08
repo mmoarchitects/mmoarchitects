@@ -1033,23 +1033,13 @@ for (const rowCardsCount of ssrPartition) {
   .project-summary { font-size: var(--fs-4); line-height: var(--lh-4); color: var(--ink-3); font-weight: 300; text-align: justify; white-space: pre-line; }
 
   /* Responsive styling overrides */
-  @media (max-width: 900px) {
-    .triad-row {
-      grid-template-columns: 1fr;
-      gap: 0.4rem;
-      padding: 0.9rem 0;
-    }
-    .triad-link { grid-template-columns: 1fr 1.5rem; column-gap: 1rem; }
-    .triad-link .triad-word { grid-column: 1; grid-row: 1; }
-    .triad-link .triad-text { grid-column: 1; grid-row: 2; }
-    .triad-link .triad-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-    .triad-bridge { margin: 3rem 0; }
-    .grid-footer { margin-top: 4rem; }
-    .triad-foot { flex-direction: column; gap: 0.9rem; }
-  }
   @media (max-width: 1100px) {
-    section { padding-top: 8rem; }
-    .entropy-grid-track { grid-template-columns: 1fr; }
+    section { padding: 8rem var(--gutter) 4rem var(--gutter); }
+    .triad-row { grid-template-columns: minmax(8.5rem, 190px) minmax(0, 1fr); gap: 1.5rem; }
+    .triad-row > * { min-width: 0; }
+    .entropy-grid-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .meta-row { flex-wrap: wrap; min-width: 0; }
+    .project-summary { text-align: left; }
     .space-tight, .space-medium, .space-wide { margin-top: 0; }
     .project-card.colspan-2, .project-card.colspan-3 { grid-column: span 1 !important; }
     #featured-hero-work { padding: var(--header-h, 7rem) 0 3rem 0; }
@@ -1065,5 +1055,20 @@ for (const rowCardsCount of ssrPartition) {
     .hero-statement { font-size: var(--fs-5); line-height: var(--lh-5); margin-bottom: 0; }
     #hero { min-height: 90vh; }
     #hero h1 { font-size: 2.6rem; margin-bottom: 1rem; }
+  }
+  @media (max-width: 767px) {
+    .entropy-grid-track { grid-template-columns: 1fr; }
+    .triad-row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+      padding: 0.9rem 0;
+    }
+    .triad-link { grid-template-columns: 1fr 1.5rem; column-gap: 1rem; }
+    .triad-link .triad-word { grid-column: 1; grid-row: 1; }
+    .triad-link .triad-text { grid-column: 1; grid-row: 2; }
+    .triad-link .triad-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .triad-bridge { margin: 3rem 0; }
+    .grid-footer { margin-top: 4rem; }
+    .triad-foot { flex-direction: column; gap: 0.9rem; }
   }
 </style>

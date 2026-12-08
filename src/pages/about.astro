@@ -464,7 +464,7 @@ import Layout from '../layouts/Layout.astro';
   .intro-strong { color: var(--ink-strong); font-weight: 600; display: block; margin-bottom: 0.8rem; font-size: var(--fs-7); }
 
   /* PHILOSOPHY IN PRACTICE */
-  .philosophy-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8rem; }
+  .philosophy-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(3rem, 6vw, 8rem); }
   .philo-left-column { display: flex; flex-direction: column; }
   .core-concept-box { display: flex; flex-direction: column; gap: 3.5rem; }
   .core-concept-box h3 { font-size: var(--fs-8); font-weight: 600; margin-top: 0; margin-bottom: 0.8rem; letter-spacing: var(--ls-wide); }
@@ -567,8 +567,9 @@ import Layout from '../layouts/Layout.astro';
   .category-header { font-size: var(--fs-9); font-weight: 500; margin-bottom: 4rem; letter-spacing: var(--ls-normal); }
   .category-header .num { font-family: serif; font-style: italic; margin-right: 0.8rem; color: var(--ink-4); }
   .sub-services-row-grid { display: grid; gap: 6rem 4rem; padding-left: 1.5rem; align-items: start; }
-  .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-  .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .sub-services-row-grid > * { min-width: 0; }
   .service-item { display: flex; flex-direction: column; }
   .service-code { font-size: var(--fs-2); font-weight: 500; color: var(--ink-5); margin-bottom: 0.5rem; letter-spacing: var(--ls-wide); }
   .service-category { font-size: var(--fs-7); font-weight: 700; color: var(--ink-1); text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: var(--ls-snug); line-height: var(--lh-3); }
@@ -620,26 +621,25 @@ import Layout from '../layouts/Layout.astro';
   }
 
   /* Responsive control */
-  /* group 01 has three cards — collapse it before the general breakpoint so it never gets cramped */
-  @media (max-width: 1240px) {
-    .grid-cols-3 { grid-template-columns: 1fr; gap: 3.5rem; }
-    .service-head { min-height: 0; }
-  }
   @media (max-width: 1100px) {
-    section { padding: 8rem 3rem 4rem 3rem; }
+    section { padding: 8rem var(--gutter) 4rem var(--gutter); }
     #about-intro { padding-top: 6rem; padding-bottom: 4rem; }
     #about-philosophy { padding-top: 3rem; }
     #services { padding-top: 3rem; }
     #about-conclusion { padding-top: 5.5rem; padding-bottom: 2rem; }
     #about-connect { padding-top: 2rem; padding-bottom: 6rem; }
     .philosophy-grid { grid-template-columns: 1fr; gap: 4rem; }
-    .grid-cols-2, .grid-cols-3 { grid-template-columns: 1fr; gap: 4rem; }
+    .grid-cols-2 { gap: 3rem 2.5rem; }
+    .grid-cols-3 { gap: 3rem 2.5rem; }
+    .lead-text { font-size: clamp(var(--fs-8), 2.6vw, var(--fs-10)); }
+    .philosophy-intro-row h2 { font-size: clamp(var(--fs-12), 3.4vw, var(--fs-11)); }
     .service-head { min-height: 0; }
     .about-footer-links {
       padding-top: 3rem;
     }
   }
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
+    .grid-cols-2, .grid-cols-3 { grid-template-columns: 1fr; gap: 3.5rem; }
     .founder-block { padding-top: 4rem; margin-top: 3rem; }
     .founder-block .statement { font-size: var(--fs-3); }
     

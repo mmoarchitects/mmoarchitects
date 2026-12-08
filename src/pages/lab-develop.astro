@@ -181,14 +181,17 @@ const nextSteps = [
   .poetic-cta-link:hover { color: var(--ink-3); border-bottom: 1px solid var(--ink-3); padding-right: 0.5rem; }
 
   @media (max-width: 1100px) {
-    section { padding-top: 8rem; }
-    .benefit-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    section { padding: 8rem var(--gutter) 5rem var(--gutter); }
+    .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
     .mmo-strip-grid { grid-template-columns: 1fr; gap: 3rem; }
-    .next-links { grid-template-columns: 1fr; gap: 1.2rem; }
+    .next-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+    .process-list > *, .process-item > * { min-width: 0; }
+    .process-desc { min-width: 0; word-break: keep-all; }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .benefit-grid { grid-template-columns: 1fr; }
+    .next-links { grid-template-columns: 1fr; }
     .process-item { grid-template-columns: 2.2rem 1fr; }
     .process-desc { grid-column: 2; }
     .cta-banner { align-items: flex-start; text-align: left; }

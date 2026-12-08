@@ -8,7 +8,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "lint:bp": "node scripts/lint-bp.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

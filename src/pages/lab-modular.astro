@@ -726,19 +726,22 @@ const guide = [
   .poetic-cta-link:hover { color: var(--ink-3); border-bottom: 1px solid var(--ink-3); padding-right: 0.5rem; }
 
   @media (max-width: 1100px) {
-    section { padding-top: 8rem; }
+    section { padding: 8rem var(--gutter) 5rem var(--gutter); }
     .mmo-strip-grid { grid-template-columns: 1fr; gap: 3rem; }
     .check-grid { grid-template-columns: 1fr 1fr; }
     .benefit-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
     .layouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
     .timeline-row { grid-template-columns: minmax(12rem, 34%) minmax(0, 1fr) 4.8rem; column-gap: 1.4rem; }
+    .timeline-axis-label { font-size: var(--fs-1); }
+    .criteria-item > * { min-width: 0; }
+    .spec-table-container { max-width: 100%; overflow-x: auto; }
+    .spec-table { table-layout: fixed; word-break: keep-all; overflow-wrap: anywhere; }
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 767px) {
     .layouts-grid { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 768px) {
+    .spec-table-container { overflow-x: visible; }
+    .spec-table { table-layout: auto; }
     .check-grid .strip-title { min-height: 0; }
     .check-grid, .benefit-grid { grid-template-columns: 1fr; }
     /* timeline: stage title on its own line, chart + duration below */
