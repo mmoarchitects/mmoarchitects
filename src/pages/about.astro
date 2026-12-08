@@ -348,10 +348,16 @@ import Layout from '../layouts/Layout.astro';
       window.removeEventListener('scroll', (window as any)._cleanupAboutScroll);
     }
     (window as any)._cleanupAboutScroll = onScroll;
+
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('scroll', onScroll);
+      if ((window as any)._cleanupAboutScroll === onScroll) {
+        (window as any)._cleanupAboutScroll = null;
+      }
+    }, { once: true });
   }
 
-  // Run on load and transitions
-  document.addEventListener('DOMContentLoaded', initScrollSpy);
+  // Run on initial load and ViewTransitions navigation
   document.addEventListener('astro:page-load', initScrollSpy);
 </script>
 

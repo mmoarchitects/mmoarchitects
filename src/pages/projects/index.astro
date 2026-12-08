@@ -198,6 +198,7 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
       </div>
     </section>
   </main>
+  <noscript><style>.masonry-infinite-wrapper{opacity:1 !important;}</style></noscript>
 </Layout>
 
 <script>
@@ -206,10 +207,22 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
     const track = document.getElementById("gridTrack");
     const wrapper = document.getElementById("infiniteWrapper");
     
-    let trackHeight = 0;
+    let loopHeight = 0;
+    let isLoopJumping = false;
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
     const updateTrackHeight = () => {
-      if (track) {
-        trackHeight = track.getBoundingClientRect().height;
+      if (!track) return;
+      const clone = document.getElementById("gridTrackClone") as HTMLElement | null;
+      const trackH = track.getBoundingClientRect().height;
+      const shouldLoop = trackH >= window.innerHeight * 1.15;
+      if (clone) {
+        clone.hidden = !shouldLoop;
+      }
+      if (clone && shouldLoop && clone.offsetTop > track.offsetTop) {
+        loopHeight = clone.offsetTop - track.offsetTop;
+      } else {
+        loopHeight = 0;
       }
     };
 
@@ -255,10 +268,24 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
           if (existingClone) {
             existingClone.remove();
           }
+
+          // Skip cloning when the filtered list is shorter than the viewport + buffer,
+          // so short results don't repeat immediately or jump on tiny scrolls.
+          const trackH = track.getBoundingClientRect().height;
+          if (trackH < window.innerHeight * 1.15) {
+            loopHeight = 0;
+            return;
+          }
           
           const cloneTrack = track.cloneNode(true) as HTMLElement;
           cloneTrack.id = "gridTrackClone";
           cloneTrack.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+          cloneTrack.querySelectorAll(".project-card").forEach(el => {
+            if ((el as HTMLElement).style.display === "none") el.remove();
+          });
+          cloneTrack.querySelectorAll("iframe").forEach(frame => {
+            frame.setAttribute("loading", "lazy");
+          });
           wrapper.appendChild(cloneTrack);
         }
       };
@@ -331,26 +358,24 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
           rowCount++;
         }
 
-        // Clear and append in correct sequence
-        track.innerHTML = "";
-        elementsToAppend.forEach(el => track.appendChild(el));
+        // Reorder without tearing down DOM nodes
+        const hiddenCards = cards.filter(card => card.style.display === "none");
+        track.replaceChildren(...elementsToAppend, ...hiddenCards);
 
-        // Re-append hidden cards to keep them in DOM for filtering
-        cards.forEach(card => {
-          if (card.style.display === "none") {
-            track.appendChild(card);
-          }
-        });
-
-        // Recreate the clone
+        // Recreate the clone once per layout pass
         updateClone();
 
-        // Recalculate track height after layout update
-        setTimeout(updateTrackHeight, 50);
+        // Recalculate loop height synchronously and again after paint
+        updateTrackHeight();
+        requestAnimationFrame(updateTrackHeight);
       };
 
-      // Run initial layout
-      applyLayout();
+      // Run initial layout, then fade in cleanly to prevent pre-shuffle flash
+      try {
+        applyLayout();
+      } finally {
+        wrapper?.classList.add("is-ready");
+      }
     }
 
     // 1. Sidebar stays collapsed on load and opens on hover. Leaving it does not close it at
@@ -417,8 +442,17 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
         }
       });
 
-      // Reapply grid layout dynamically
+      // Reapply grid layout dynamically and reset scroll cleanly without triggering backward loop jump
+      isLoopJumping = true;
+      document.documentElement.dataset.loopJump = "1";
       applyLayout();
+      lastScrollY = 0;
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+      requestAnimationFrame(() => {
+        updateTrackHeight();
+        isLoopJumping = false;
+        delete document.documentElement.dataset.loopJump;
+      });
 
       // Update selected label and collapse list on mobile/tablet
       const labelText = item.textContent || "ALL";
@@ -451,49 +485,54 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
 
     // 4. Infinite Loop Magazine Scroll
     if (track && wrapper) {
-      // Remove any existing clone first (e.g. from previous Astro page loads to prevent stacking)
-      const existingClone = document.getElementById("gridTrackClone");
-      if (existingClone) {
-        existingClone.remove();
-      }
-      
-      const cloneTrack = track.cloneNode(true) as HTMLElement;
-      cloneTrack.id = "gridTrackClone";
-      // Clear IDs in the clone to avoid duplicate IDs in the DOM
-      cloneTrack.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-      wrapper.appendChild(cloneTrack);
-      
-      // Calculate initial height
       updateTrackHeight();
-      
-      window.addEventListener("resize", updateTrackHeight);
-      
-      // Update when images inside the track finish loading
-      track.querySelectorAll("img").forEach(img => {
-        if (img.complete) {
-          updateTrackHeight();
-        } else {
-          img.addEventListener("load", updateTrackHeight);
-        }
-      });
-      
+
+      let ro: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== "undefined") {
+        ro = new ResizeObserver(updateTrackHeight);
+        ro.observe(track);
+      } else {
+        window.addEventListener("resize", updateTrackHeight);
+      }
+
       const handleInfiniteScroll = () => {
         const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
-        const rowGapOffset = 140; // match row-gap of grid track
-        
-        if (trackHeight > 0) {
-          if (currentScroll >= (trackHeight + rowGapOffset)) {
-            window.scrollTo(0, currentScroll - (trackHeight + rowGapOffset));
-          } else if (currentScroll <= 0) {
-            window.scrollTo(0, (trackHeight + rowGapOffset) + currentScroll);
-          }
+        if (isLoopJumping || loopHeight <= 0) {
+          lastScrollY = currentScroll;
+          return;
+        }
+
+        if (currentScroll >= loopHeight) {
+          isLoopJumping = true;
+          document.documentElement.dataset.loopJump = "1";
+          const nextY = currentScroll - loopHeight;
+          window.scrollTo(0, nextY);
+          lastScrollY = nextY;
+          requestAnimationFrame(() => {
+            isLoopJumping = false;
+            delete document.documentElement.dataset.loopJump;
+          });
+        } else if (currentScroll < 0 || (currentScroll <= 0 && lastScrollY > 0 && currentScroll < lastScrollY)) {
+          isLoopJumping = true;
+          document.documentElement.dataset.loopJump = "1";
+          const nextY = loopHeight + currentScroll;
+          window.scrollTo(0, nextY);
+          lastScrollY = nextY;
+          requestAnimationFrame(() => {
+            isLoopJumping = false;
+            delete document.documentElement.dataset.loopJump;
+          });
+        } else {
+          lastScrollY = currentScroll;
         }
       };
-      
-      window.addEventListener("scroll", handleInfiniteScroll);
-      
+
+      window.addEventListener("scroll", handleInfiniteScroll, { passive: true });
+
       // Clean up event listeners on page transition
       document.addEventListener("astro:before-swap", () => {
+        ro?.disconnect();
+        delete document.documentElement.dataset.loopJump;
         window.removeEventListener("resize", updateTrackHeight);
         window.removeEventListener("scroll", handleInfiniteScroll);
       }, { once: true });
@@ -597,8 +636,12 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
   .masonry-infinite-wrapper { 
     flex-grow: 1; 
     margin-left: 70px; 
-    transition: margin-left 0.6s var(--ease); 
+    transition: margin-left 0.6s var(--ease), opacity 0.35s ease; 
     position: relative; 
+    opacity: 0;
+  }
+  .masonry-infinite-wrapper.is-ready {
+    opacity: 1;
   }
   .filter-sidebar:hover + .masonry-infinite-wrapper,
   .filter-sidebar.is-open + .masonry-infinite-wrapper {
@@ -613,16 +656,24 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
   .project-card { display: flex; flex-direction: column; cursor: pointer; box-sizing: border-box; }
   .project-card a { display: flex; flex-direction: column; width: 100%; }
   
-  .card-image-slot { width: 100%; background-color: var(--surface-2); margin-bottom: 24px; position: relative; overflow: hidden; }
+  .card-image-slot {
+    width: 100%; background-color: var(--surface-2); margin-bottom: 24px;
+    position: relative; overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+  }
   .photo-layer, .blueprint-layer {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center;
-    transition: opacity 0.55s var(--ease), transform 0.55s var(--ease), filter 0.55s var(--ease);
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover; background-position: center;
+    backface-visibility: hidden;
+  }
+  .photo-layer {
+    will-change: transform;
+    transition: transform 0.55s var(--ease);
   }
   .blueprint-layer { 
     opacity: 0; 
-    background-color: rgba(245, 244, 240, 0.35); 
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background-color: rgba(245, 244, 240, 0.72); 
     color: var(--ink-strong); 
     font-size: var(--fs-3); 
     font-weight: 600;
@@ -631,10 +682,14 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
     align-items: center; 
     justify-content: center; 
     z-index: 3;
+    will-change: opacity;
+    transition: opacity 0.55s var(--ease);
   }
   .project-card:hover .photo-layer { 
     transform: scale(1.03); 
-    filter: blur(2px) brightness(0.9); 
+  }
+  .project-card.is-video-card:hover .photo-layer {
+    transform: none;
   }
   .project-card:hover .blueprint-layer { 
     opacity: 1; 

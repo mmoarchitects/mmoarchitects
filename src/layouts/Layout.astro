@@ -556,6 +556,10 @@ const ogImageURL = new URL(ogImage, siteOrigin).href;
       
       const handleScroll = () => {
         const currentScrollY = window.scrollY;
+        if (document.documentElement.dataset.loopJump === '1') {
+          lastScrollY = currentScrollY;
+          return;
+        }
         
         if (currentScrollY <= 20) {
           // Always show when near the top

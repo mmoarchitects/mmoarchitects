@@ -56,7 +56,8 @@ export async function GET() {
       : '';
 
     // 3. Representative Image for Pinterest Pin
-    const photosOnly = (project.gallery || []).filter(img => 
+    const gallerySrcs = (project.gallery || []).map(img => typeof img === 'object' ? img.src : img).filter(Boolean);
+    const photosOnly = gallerySrcs.filter(img => 
       !img.toLowerCase().includes('drawing') && 
       !img.toLowerCase().includes('blueprint')
     );
@@ -65,7 +66,7 @@ export async function GET() {
       const norm = img.normalize('NFC');
       return norm.startsWith('Fig 1.') || norm.startsWith('Fig 1-') || norm.startsWith('Fig 1..') || norm.startsWith('Fig 1 ');
     });
-    const firstPhoto = fig1Photo || photosOnly.find(img => img.normalize('NFC').startsWith('Fig ')) || photosOnly[0] || project.gallery?.[0] || '';
+    const firstPhoto = fig1Photo || photosOnly.find(img => img.normalize('NFC').startsWith('Fig ')) || photosOnly[0] || gallerySrcs[0] || '';
     const imageUrl = getFullImageUrl(projId, firstPhoto);
     const imageMime = getImageMime(firstPhoto);
 
@@ -141,7 +142,7 @@ ${adoNotice ? `<p><em>* ${escapeXml(adoNotice)}</em></p>` : ''}`;
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
     <image>
-      <url>${SITE_URL}/assets/logo.png</url>
+      <url>${SITE_URL}/assets/og-default.png</url>
       <title>MMO ARCHITECTS</title>
       <link>${SITE_URL}</link>
     </image>
