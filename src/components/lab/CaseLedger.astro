@@ -1,0 +1,123 @@
+---
+// "Case Records" ledger shared by /lab-solution and /lab-modular.
+// A numbered table on PC/Pad; on phone each row stacks into a compact record.
+// Pages describe their columns (label, width, tone, phone order) and pass rows keyed by column.
+import type { LedgerCell, LedgerColumn } from "./case-ledger";
+
+interface Props {
+  columns: LedgerColumn[];
+  rows: Record<string, LedgerCell>[];
+  /** phone order of the No cell (default: first) */
+  noPhoneOrder?: number;
+}
+
+const { columns, rows, noPhoneOrder } = Astro.props;
+
+const vars = (entries: Record<string, string | number | undefined>) =>
+  Object.entries(entries).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${k}: ${v}`).join("; ") || undefined;
+
+const cellClass = (c: LedgerColumn) => [
+  c.tone && `tone-${c.tone}`,
+  c.align === "end" && "is-end",
+  c.nowrap && "is-nowrap",
+  c.phoneFull && "is-phone-full",
+];
+
+const isTags = (v: LedgerCell): v is { tags: string[] } => typeof v === "object" && "tags" in v;
+const isChange = (v: LedgerCell): v is { from: string; to: string } => typeof v === "object" && "from" in v;
+const isMeta = (v: LedgerCell): v is { text: string; meta?: string } => typeof v === "object" && "text" in v;
+---
+
+<table class="case-ledger">
+  <thead>
+    <tr>
+      <th scope="col" class="col-no">No</th>
+      {columns.map(c => (
+        <th scope="col" class:list={cellClass(c)} style={vars({ "--w": c.width, "--w-pad": c.padWidth })}>{c.label}</th>
+      ))}
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((row, idx) => (
+      <tr>
+        <td class="col-no" style={vars({ "--order": noPhoneOrder })}>{String(idx + 1).padStart(2, '0')}</td>
+        {columns.map(c => {
+          const v = row[c.key] ?? "";
+          return (
+            <td class:list={[...cellClass(c), isChange(v) && "is-change"]} style={vars({ "--order": c.phoneOrder })}>
+              {isTags(v) ? (
+                <span class="case-tags">{v.tags.map(t => <span class="case-tag">{t}</span>)}</span>
+              ) : isChange(v) ? (
+                <>
+                  <span class="case-from">{v.from}</span>
+                  <span class="case-arrow" aria-label="에서">→</span>
+                  <span class="case-to">{v.to}</span>
+                </>
+              ) : isMeta(v) ? (
+                <>{v.text}{v.meta && <span class="case-meta"> · {v.meta}</span>}</>
+              ) : (
+                v
+              )}
+            </td>
+          );
+        })}
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  .case-ledger { width: 100%; border-collapse: collapse; text-align: left; border-top: 1px solid var(--ink-1); }
+  .case-ledger th {
+    width: var(--w, auto);
+    padding: 0.75rem 1rem 0.65rem 0; font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-wide);
+    color: var(--ink-3); border-bottom: 1px solid var(--ink-1); white-space: nowrap;
+  }
+  .case-ledger td {
+    padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--line-1); vertical-align: middle;
+    font-size: var(--fs-4); line-height: 1.45; color: var(--ink-2); word-break: keep-all;
+  }
+  .case-ledger th:last-child, .case-ledger td:last-child { padding-right: 0; }
+
+  .case-ledger .col-no { width: 3.5rem; font-variant-numeric: tabular-nums; }
+  .case-ledger td.col-no { font-size: var(--fs-2); font-weight: 700; letter-spacing: var(--ls-wide); color: var(--ink-4); }
+  .case-ledger .is-end { text-align: right; }
+  .case-ledger .is-nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .case-ledger td.tone-strong { font-size: var(--fs-5); font-weight: 600; color: var(--ink-strong); }
+  .case-ledger td.tone-primary { font-weight: 500; color: var(--ink-1); }
+  .case-ledger td.tone-muted { color: var(--ink-3); }
+  .case-ledger td.tone-meta { font-size: var(--fs-3); color: var(--ink-3); }
+
+  .case-meta { font-size: var(--fs-3); font-weight: 400; color: var(--ink-4); }
+  .case-from { color: var(--ink-3); font-weight: 400; }
+  .case-arrow { color: var(--ink-5); margin: 0 0.55rem; }
+  .case-to { color: var(--ink-strong); font-weight: 600; }
+  .case-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+  .case-tag {
+    display: inline-block; font-size: var(--fs-1); font-weight: 500; letter-spacing: var(--ls-wide); color: var(--ink-3);
+    background: var(--surface-1); border: 1px solid var(--line-2); padding: 0.15rem 0.45rem; border-radius: var(--radius); white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .case-ledger { table-layout: fixed; overflow-wrap: anywhere; }
+    .case-ledger th { width: var(--w-pad, var(--w, auto)); }
+    .case-ledger .col-no { width: 3rem; }
+    .case-ledger td.is-nowrap { white-space: normal; }
+  }
+
+  @media (max-width: 767px) {
+    /* rows stack into records: number + meta on one line, longer values on their own line */
+    .case-ledger thead { display: none; }
+    .case-ledger, .case-ledger tbody { display: block; width: 100%; }
+    .case-ledger tr {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem;
+      padding: 0.9rem 0; border-bottom: 1px solid var(--line-1);
+    }
+    .case-ledger td { display: block; width: auto; padding: 0; border-bottom: none; font-size: var(--fs-3); text-align: left; order: var(--order, 0); }
+    .case-ledger td.col-no { width: auto; font-size: var(--fs-2); }
+    .case-ledger td.tone-strong { font-size: var(--fs-5); }
+    .case-ledger td.tone-primary { font-size: var(--fs-4); }
+    .case-ledger td.is-phone-full { flex-basis: 100%; }
+    .case-ledger td.is-change { font-size: var(--fs-4); line-height: var(--lh-3); }
+  }
+</style>

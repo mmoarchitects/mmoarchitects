@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionTitle from '../components/lab/SectionTitle.astro';
+import CaseLedger from '../components/lab/CaseLedger.astro';
+import type { LedgerColumn } from '../components/lab/case-ledger';
 import solutionCasesData from '../../content/solution-cases.json';
 import { allProjects as projectsData, getDisplayTitle, galleryFileName, type GalleryItem } from '../utils/projects';
 
@@ -26,8 +29,19 @@ const procedureFor = (from: number, to: number) =>
 
 // Change-of-use case records. `procedure` / `internalNote` stay in the data file for our own
 // records only — they are never rendered, so the site doesn't publish how each case was resolved.
-const caseRecords = (solutionCasesData as { id: string; region: string; fromUse: string; toUse: string; size?: string; category?: string; scope?: string[] }[])
-  .map(({ id, region, fromUse, toUse, size, category, scope }) => ({ id, region, fromUse, toUse, size: size || "", category: category || "", scope: scope || [] }));
+const caseColumns: LedgerColumn[] = [
+  { key: "cat", label: "구분", width: "11.5rem", padWidth: "9.5rem" },
+  { key: "region", label: "소재지", width: "14rem", padWidth: "8.5rem" },
+  { key: "size", label: "규모", width: "7.5rem", padWidth: "5.5rem", tone: "muted", nowrap: true },
+  { key: "change", label: "용도변경 내용", phoneFull: true },
+];
+const caseRows = (solutionCasesData as { id: string; region: string; fromUse: string; toUse: string; size?: string; category?: string; scope?: string[] }[])
+  .map(({ region, fromUse, toUse, size, category, scope }) => ({
+    cat: { tags: [category, ...(scope || [])].filter((t): t is string => Boolean(t)) },
+    region,
+    size: size || "",
+    change: { from: fromUse, to: toUse },
+  }));
 
 // Pre-review checklist
 const checklist = [
@@ -73,8 +87,8 @@ const valueUpWorks = projectsData
 
     <!-- 1) HERO Section -->
     <div class="positioning-statement">
-      <h2>건물에 잠재된 가치를 끌어내는 길은 두 갈래입니다.</h2>
-      <p style="margin-bottom: 0;">하나는 건축물의 용도와 대장 기재를 실제 쓰임에 맞게 정리하는 용도변경·기재변경이고,<br>다른 하나는 설계와 시공을 더해 건물의 임대 가치를 높이고 수익성을 개선하는 Value-up입니다.</p>
+      <h2>허물지 않고도, 건물의 쓰임과 가치는 달라질 수 있습니다.</h2>
+      <p style="margin-bottom: 0;">방법은 크게 두 가지입니다. 하나는 건축물의 용도와 대장 기재를 실제 쓰임에 맞게 정리하는 용도변경·기재변경이고,<br>다른 하나는 설계와 시공을 더해 건물의 임대 가치를 높이고 수익성을 개선하는 Value-up입니다.</p>
     </div>
 
     <!-- Jump bar -->
@@ -88,7 +102,7 @@ const valueUpWorks = projectsData
     <div class="flow-group" id="track-a">
       <div class="flow-phase-badge">TRACK A · 용도변경·기재변경</div>
 
-      <div class="sub-section-title">기본 업무 — 서류와 용도를 법에 맞게 정리합니다</div>
+      <SectionTitle>기본 업무 — 서류와 용도를 법에 맞게 정리합니다</SectionTitle>
       <div class="service-structure-single" style="margin-bottom: 6rem;">
         <div class="service-structure-card">
           <h3 class="service-card-title">용도변경 · 기재변경</h3>
@@ -96,7 +110,7 @@ const valueUpWorks = projectsData
         </div>
       </div>
 
-      <div class="sub-section-title" style="margin-bottom: 1rem;">건축법 제19조의 9개 시설군 <span class="label-en">Classification</span></div>
+      <SectionTitle en="Classification" style="margin-bottom: 1rem;">건축법 제19조의 9개 시설군</SectionTitle>
       <p style="font-size: var(--fs-5); color: var(--ink-3); margin-bottom: 2rem; font-weight: 400; word-break: keep-all; text-wrap: pretty;">
         지금 용도에서 어느 방향으로 바꿀 수 있는지 미리 확인할 수 있습니다.
       </p>
@@ -175,7 +189,7 @@ const valueUpWorks = projectsData
       </div>
 
       <!-- Pre-review checklist -->
-      <div class="sub-section-title">사전 검토 체크리스트 <span class="label-en">Pre-review Checklist</span></div>
+      <SectionTitle en="Pre-review Checklist">사전 검토 체크리스트</SectionTitle>
       <ol class="checklist-grid">
         {checklist.map((item, idx) => (
           <li class="checklist-item">
@@ -190,39 +204,11 @@ const valueUpWorks = projectsData
 
       <!-- Change-of-use case records (ledger table) -->
       <div class="cases-head">
-        <div class="sub-section-title" style="margin-bottom: 0;">용도변경 사례 <span class="label-en">Case Records</span></div>
+        <SectionTitle en="Case Records" style="margin-bottom: 0;">용도변경 사례</SectionTitle>
       </div>
-      <table class="cases-ledger">
-        <thead>
-          <tr>
-            <th scope="col" class="col-no">No</th>
-            <th scope="col" class="col-cat">구분</th>
-            <th scope="col" class="col-region">소재지</th>
-            <th scope="col" class="col-size">규모</th>
-            <th scope="col" class="col-change">용도변경 내용</th>
-          </tr>
-        </thead>
-        <tbody>
-          {caseRecords.map((item, idx) => (
-            <tr>
-              <td class="col-no">{String(idx + 1).padStart(2, '0')}</td>
-              <td class="col-cat">
-                <span class="case-tags">
-                  {item.category && <span class="case-tag">{item.category}</span>}
-                  {item.scope.map(s => <span class="case-tag">{s}</span>)}
-                </span>
-              </td>
-              <td class="col-region">{item.region}</td>
-              <td class="col-size">{item.size}</td>
-              <td class="col-change">
-                <span class="case-from">{item.fromUse}</span>
-                <span class="case-arrow" aria-label="에서">→</span>
-                <span class="case-to">{item.toUse}</span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div class="cases-ledger-wrap">
+        <CaseLedger columns={caseColumns} rows={caseRows} />
+      </div>
 
       <div class="cta-banner" style="margin-bottom: 6rem;">
         <a href="/contact?intent=solution-legal" class="poetic-cta-link" style="margin-bottom: 1.5rem; display: inline-block;">용도변경 및 법규 검토 의뢰 ➔</a>
@@ -233,7 +219,7 @@ const valueUpWorks = projectsData
     <div class="flow-group" id="track-b">
       <div class="flow-phase-badge">TRACK B · 건물 밸류업</div>
 
-      <div class="sub-section-title">밸류업 — 공간을 손봐서 가치를 올립니다</div>
+      <SectionTitle>밸류업 — 공간을 손봐서 가치를 올립니다</SectionTitle>
       <div class="service-structure-single" style="margin-bottom: 6rem;">
         <div class="service-structure-card">
           <h3 class="service-card-title">Value-up</h3>
@@ -241,7 +227,7 @@ const valueUpWorks = projectsData
         </div>
       </div>
 
-      <div class="sub-section-title">네 가지 방식</div>
+      <SectionTitle>네 가지 방식</SectionTitle>
       <div class="mmo-strip-grid grid-4" style="margin-bottom: 6rem;">
         <div class="strip-item">
           <h3 class="strip-title"><span class="strip-id-inline">B-1</span>외장·구조 개선형</h3>
@@ -282,7 +268,7 @@ const valueUpWorks = projectsData
       <!-- Portfolio value-up works -->
       {valueUpWorks.length > 0 && (
         <>
-          <div class="sub-section-title">밸류업 사례 — 고쳐 쓰며 가치를 올린 공간 <span class="label-en">Value-up Projects</span></div>
+          <SectionTitle en="Value-up Projects">밸류업 사례 — 고쳐 쓰며 가치를 올린 공간</SectionTitle>
           <div class="works-grid" style="margin-bottom: 6rem;">
             {valueUpWorks.map(work => (
               <a href={`/projects/${work.id}`} class="work-card">
@@ -485,7 +471,6 @@ const valueUpWorks = projectsData
   .service-card-desc { font-size: var(--fs-5); color: var(--ink-3); line-height: var(--lh-5); margin-bottom: 1.5rem; word-break: keep-all; text-wrap: pretty; }
 
   .mmo-strip-grid { display: grid; gap: 5rem; padding-left: 1rem; margin-bottom: 6rem; }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
   .grid-4 { grid-template-columns: repeat(4, 1fr); gap: 3rem; }
   .strip-id-inline { font-size: var(--fs-3); font-weight: 700; letter-spacing: var(--ls-wide); color: var(--ink-4); margin-right: 0.6rem; vertical-align: 0.12em; }
 
@@ -507,8 +492,6 @@ const valueUpWorks = projectsData
     text-align: right;
   }
   .cta-banner-text { font-size: var(--fs-6); color: var(--ink-1); line-height: var(--lh-4); font-weight: 400; letter-spacing: var(--ls-snug); word-break: keep-all; text-wrap: pretty; }
-
-  .sub-section-title { font-size: var(--fs-7); font-weight: 700; letter-spacing: var(--ls-normal); color: var(--ink-1); margin-bottom: 3rem; word-break: keep-all; }
 
   .poetic-cta-link { display: inline-block; font-size: var(--fs-4); font-weight: 600; letter-spacing: var(--ls-wide); padding-bottom: 0.4rem; border-bottom: 1px solid var(--ink-strong); transition: all 0.55s var(--ease); cursor: pointer; }
   .poetic-cta-link:hover { color: var(--ink-3); border-bottom: 1px solid var(--ink-3); padding-right: 0.5rem; }
@@ -601,32 +584,9 @@ const valueUpWorks = projectsData
   .work-title { font-size: var(--fs-5); font-weight: 500; line-height: var(--lh-3); letter-spacing: var(--ls-snug); word-break: keep-all; }
   .work-meta { font-size: var(--fs-1); font-weight: 600; letter-spacing: var(--ls-label); color: var(--ink-4); }
 
-  /* Case records — ledger table (No · 구분 · 소재지 · 규모 · 용도변경 내용) */
+  /* Case records — the table itself is the shared <CaseLedger> (No · 구분 · 소재지 · 규모 · 용도변경 내용) */
   .cases-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
-  .cases-ledger { width: 100%; border-collapse: collapse; text-align: left; margin-bottom: 3rem; }
-  .cases-ledger th {
-    padding: 0 1rem 0.8rem 0; font-size: var(--fs-2); font-weight: 600; letter-spacing: var(--ls-wide);
-    color: var(--ink-4); border-bottom: 1px solid var(--ink-1); white-space: nowrap;
-  }
-  .cases-ledger td {
-    padding: 0.9rem 1rem 0.9rem 0; border-bottom: 1px solid var(--line-1); vertical-align: middle;
-    font-size: var(--fs-4); line-height: var(--lh-4); color: var(--ink-2); word-break: keep-all;
-  }
-  .cases-ledger th:last-child, .cases-ledger td:last-child { padding-right: 0; }
-  /* one fixed row height that fits two stacked tags, so every record lines up the same */
-  .cases-ledger tbody tr { height: 5.4rem; }
-  .cases-ledger .col-no { width: 4.5rem; font-variant-numeric: tabular-nums; }
-  .cases-ledger td.col-no { font-size: var(--fs-3); font-weight: 700; letter-spacing: var(--ls-wide); color: var(--ink-4); }
-  .cases-ledger .col-cat { width: 9.5rem; }
-  .cases-ledger .col-region { width: 15rem; }
-  .cases-ledger .col-size { width: 8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .cases-ledger td.col-size { color: var(--ink-3); }
-  .cases-ledger td.col-change { font-size: var(--fs-4); }
-  .case-from { color: var(--ink-3); font-weight: 400; }
-  .case-arrow { color: var(--ink-5); margin: 0 0.55rem; }
-  .case-to { color: var(--ink-strong); font-weight: 600; }
-  .case-tags { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
-  .case-tag { font-size: var(--fs-1); font-weight: 600; letter-spacing: var(--ls-wide); color: var(--ink-3); border: 1px solid var(--line-2); padding: 0.15rem 0.5rem; border-radius: var(--radius); white-space: nowrap; }
+  .cases-ledger-wrap { margin-bottom: 3rem; }
 
   @media (max-width: 1100px) {
     section { padding: 8rem var(--gutter) 5rem var(--gutter); }
@@ -639,10 +599,6 @@ const valueUpWorks = projectsData
     .checklist-grid { grid-template-columns: 1fr 1fr; }
     .works-grid { grid-template-columns: 1fr 1fr; }
     .grid-4 { grid-template-columns: 1fr 1fr; }
-    .cases-ledger { table-layout: fixed; word-break: keep-all; overflow-wrap: anywhere; }
-    .cases-ledger .col-cat { width: 7.5rem; }
-    .cases-ledger .col-region { width: 8.5rem; }
-    .cases-ledger .col-size { width: 6rem; }
     .decision-rule { grid-template-columns: 1fr; }
     .track-jump-note { display: none; }
   }
@@ -650,20 +606,6 @@ const valueUpWorks = projectsData
   @media (max-width: 767px) {
     .checklist-grid { grid-template-columns: 1fr; }
     .works-grid, .grid-4 { grid-template-columns: 1fr; }
-    /* ledger rows become stacked records: meta line (No · 구분 · 소재지 · 규모) over the change */
-    .cases-ledger thead { display: none; }
-    .cases-ledger, .cases-ledger tbody { display: block; width: 100%; }
-    .cases-ledger { border-top: 1px solid var(--ink-1); }
-    .cases-ledger tr {
-      display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.8rem;
-      padding: 1rem 0; border-bottom: 1px solid var(--line-1);
-    }
-    .cases-ledger td { display: block; width: auto !important; padding: 0; border-bottom: none; font-size: var(--fs-3); }
-    .cases-ledger td.col-no { font-size: var(--fs-2); }
-    .cases-ledger td.col-change { flex-basis: 100%; font-size: var(--fs-4); line-height: var(--lh-3); margin-top: 0.2rem; }
-    /* stacked records: rows size to content, tags sit side by side in the meta line */
-    .cases-ledger tbody tr { height: auto; }
-    .case-tags { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
     .track-jump { gap: 0.6rem 1.6rem; padding: 0.9rem 0; }
     .track-jump-link { font-size: var(--fs-3); }
     .track-jump-link.is-active::after { bottom: -0.95rem; }

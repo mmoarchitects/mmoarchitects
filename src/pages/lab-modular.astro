@@ -1,15 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import SectionTitle from '../components/lab/SectionTitle.astro';
+import PointGrid from '../components/lab/PointGrid.astro';
+import CaseLedger from '../components/lab/CaseLedger.astro';
+import type { LedgerColumn } from '../components/lab/case-ledger';
+import modularCasesData from '../../content/modular-cases.json';
 
 // Use tags — where modular editions apply
 const useTags = ["세컨드하우스", "농촌체류형 쉼터", "소형 스테이", "독립 오피스", "상업 파빌리온"];
 
+// Modular advantages — what the building method itself brings
+// (factory quality checks are covered by the architect's double inspection below, so not repeated here)
+const advantages = [
+  { title: "토목과 유닛 제작 병행", desc: "기초 공사와 공장 제작을 동시에 진행해 현장 공기를 단축하고, 소음·민원 부담을 줄입니다." },
+  { title: "균일한 공장 환경 마감", desc: "기후 영향을 받지 않는 실내에서 제작해 현장 시공보다 마감과 디테일이 일정합니다." },
+  { title: "모듈 단위 증축", desc: "작은 규모로 시작한 뒤, 필요할 때 건폐율·용적률 범위 안에서 모듈을 이어 붙여 공간을 넓힐 수 있습니다." },
+];
+
 // Why start with an architect (benefits of contracting the architect first)
 const architectBenefits = [
-  { title: "지을 수 있는지부터 확인합니다", desc: "제작 계약 전에 용도지역과 건폐율, 개발행위·농지/산지 전용 가능성을 먼저 검토합니다. 모듈을 주문한 뒤에야 '지을 수 없는 땅'임을 알게 되는 일을 막습니다." },
-  { title: "땅에 맞는 규모와 조합을 정합니다", desc: "특정 제작사의 표준 상품에 땅을 맞추지 않습니다. 대지에서 가능한 면적 안에서 모듈의 크기와 개수, 배치를 설계합니다." },
-  { title: "제작사를 기준으로 고릅니다", desc: "설계에 맞는 역량을 갖춘 제작사를 검수 기준에 따라 선정·추천하고, 제작 도면과 사양을 건축사가 직접 검토합니다." },
-  { title: "처음 설계한 그대로 완공까지 이어집니다", desc: "인허가와 토목·인입 공정, 공장과 현장의 품질 이중 검수까지 건축사사무소가 모듈러 PM으로 관리합니다. 땅에 맞춰 정한 배치와 디테일이 현장에서 그대로 구현됩니다." },
+  { title: "지을 수 있는지부터 확인", desc: "제작 계약 전에 용도지역과 건폐율, 개발행위·농지/산지 전용 가능성을 먼저 검토합니다. 모듈을 주문한 뒤에야 '지을 수 없는 땅'임을 알게 되는 일을 막습니다." },
+  { title: "땅에 맞는 규모와 조합", desc: "특정 제작사의 표준 상품에 땅을 맞추지 않습니다. 대지에서 가능한 면적 안에서 모듈의 크기와 개수, 배치를 설계합니다." },
+  { title: "제작사를 고르는 기준", desc: "설계에 맞는 역량을 갖춘 제작사를 검수 기준에 따라 선정·추천하고, 제작 도면과 사양을 건축사가 직접 검토합니다." },
+  { title: "설계한 그대로 완공까지", desc: "인허가와 토목·인입 공정, 공장과 현장의 품질 이중 검수까지 건축사사무소가 모듈러 PM으로 관리합니다. 땅에 맞춰 정한 배치와 디테일이 현장에서 그대로 구현됩니다." },
 ];
 
 
@@ -225,6 +238,24 @@ const guide = [
     a: "모듈 간 접합부는 결로와 열손실이 생기기 쉬운 곳입니다. 접합 디테일, 단열재의 연속성, 기밀 처리 방식을 설계 단계에서 정하고, 제작·설치 단계에서 그 기준대로 시공되었는지 확인합니다."
   },
 ];
+
+// Ongoing modular cases (content/modular-cases.json). Module count reads like the layout
+// types above: "1 UNIT", "2 UNITS".
+type ModularCase = { id: string; region: string; use: string; area: string; units: number; conditions?: string[]; year: string };
+const caseColumns: LedgerColumn[] = [
+  { key: "region", label: "소재지", width: "9.5rem", padWidth: "7.5rem", tone: "strong", phoneOrder: 3, phoneFull: true },
+  { key: "use", label: "용도", width: "6.5rem", padWidth: "5.5rem", tone: "primary", phoneOrder: 4 },
+  { key: "scale", label: "규모", width: "10.5rem", padWidth: "9rem", tone: "primary", nowrap: true, phoneOrder: 5 },
+  { key: "conditions", label: "대지 · 인허가 여건", phoneOrder: 6, phoneFull: true },
+  { key: "year", label: "연도", width: "4.5rem", padWidth: "3.5rem", tone: "meta", align: "end", nowrap: true, phoneOrder: 2 },
+];
+const caseRows = (modularCasesData as ModularCase[]).map(c => ({
+  region: c.region,
+  use: c.use,
+  scale: { text: c.area, meta: `${c.units} UNIT${c.units > 1 ? "S" : ""}` },
+  conditions: { tags: c.conditions || [] },
+  year: c.year,
+}));
 ---
 
 <Layout
@@ -237,7 +268,7 @@ const guide = [
     <span class="section-label"><span class="lab-ns">LAB:</span>Modular</span>
     <div class="positioning-statement" style="margin-bottom: 3rem;">
       <h2>같은 유닛도, 어떻게 배치하느냐에 따라 다른 집이 됩니다.</h2>
-      <p>모듈러 유닛의 크기와 구조는 운송과 제작 조건 안에서 정해집니다. 그다음은 설계의 몫입니다. 어느 방향으로 열지, 땅에 어떻게 앉힐지, 무엇을 덧붙일지 — 그 과정과 판단이 규격화된 유닛을 그 땅에 맞는 집으로 바꿉니다. MMO의 <strong>MODULAR EDITIONS</strong>는 설계와 디자인, 인허가 과정을 건축사사무소가 처음부터 맡고, 전문 모듈러 제작사와 함께 모듈러를 제작·진행하는 에디션입니다.</p>
+      <p>모듈러 유닛의 크기와 구조는 운송과 제작 조건 안에서 정해집니다. 그다음은 설계의 몫입니다. 어느 방향으로 열지, 땅에 어떻게 앉힐지, 무엇을 덧붙일지 — 그 과정과 판단이 규격화된 유닛을 그 땅에 맞는 집으로 바꿉니다. MMO는 건축사사무소로서 설계·디자인과 인허가를 처음부터 맡고, 전문 모듈러 제작사와 함께 제작을 진행합니다.</p>
     </div>
 
     <!-- 적용 용도 태그 -->
@@ -248,11 +279,15 @@ const guide = [
       </div>
     </div>
 
+    <!-- 모듈러 주택의 장점 — why modular, before why an architect -->
+    <SectionTitle en="Modular Advantages" style="margin-bottom: 1.5rem;">모듈러 주택의 장점</SectionTitle>
+    <PointGrid items={advantages} style="margin-bottom: 6rem;" />
+
     <!-- 왜 건축사사무소와 먼저 시작하는가 -->
-    <div class="why-mmo-modular" style="margin-bottom: 6rem;">
-      <div class="sub-section-title" style="margin-bottom: 1.5rem;">건축사사무소와 먼저 시작하면 <span class="label-en">Why an Architect First</span></div>
+    <div class="why-mmo-modular" style="margin-bottom: 8rem;">
+      <SectionTitle en="Why an Architect First" style="margin-bottom: 1.5rem;">건축사사무소와 먼저 시작하면</SectionTitle>
       <p class="section-lead" style="margin-bottom: 2.5rem;">
-        모듈러 주택이 아쉬워지는 지점은 대체로 비슷합니다. 공장은 유닛을 만들고 시공사는 현장을 맡지만, 그 사이의 판단 — 이 땅에 이렇게 앉히는 게 맞는지, 법적으로 가능한지 — 은 비어 있는 경우가 많습니다. 제작사보다 건축사사무소와 먼저 시작하면, 이 공백이 처음부터 채워집니다.
+        모듈러 주택은 제작사의 유닛 제작과 시공사의 현장 공정이 각자의 전문 영역으로 나뉘어 진행됩니다. MMO는 그 앞단에서 땅에 맞는 배치와 법규·인허가를 먼저 살피고, 제작과 시공이 자연스럽게 이어지도록 사용승인(준공)까지 단계별 진행과 품질을 함께 챙깁니다.
       </p>
       <div class="benefit-grid">
         {architectBenefits.map(b => (
@@ -264,14 +299,8 @@ const guide = [
       </div>
     </div>
 
-    <div class="mmo-strip-grid grid-3" style="margin-bottom: 8rem;">
-      <div class="strip-item"><span class="strip-num">01</span><h3 class="strip-title">토목과 유닛 제작을 나란히 진행합니다</h3><p class="strip-desc">현장에서 기초 공사를 하는 동안 유닛은 공장에서 만들어집니다. 두 작업이 겹치는 만큼 현장 기간이 짧아지고, 소음·통제·민원 부담도 줄어듭니다.</p></div>
-      <div class="strip-item"><span class="strip-num">02</span><h3 class="strip-title">기후와 무관한 공장 환경에서 마감합니다</h3><p class="strip-desc">비·바람·온도 변화가 없는 실내에서 마감하면, 현장 시공보다 디테일이 균일하게 나옵니다.</p></div>
-      <div class="strip-item"><span class="strip-num">03</span><h3 class="strip-title">현장에 들어오기 전 공장에서 확인합니다</h3><p class="strip-desc">유닛의 마감과 설비 상태를 공장에서 먼저 점검하고, 건축사사무소가 한 번 더 검수합니다. 하자를 현장이 아니라 공장 단계에서 잡습니다.</p></div>
-    </div>
-
     <!-- LAYOUTS — what modules can become: scale · purpose · arrangements -->
-    <div class="sub-section-title" style="margin-bottom: 1.5rem;">모듈러로 가능한 배치 <span class="label-en">Layouts</span></div>
+    <SectionTitle en="Layouts" style="margin-bottom: 1.5rem;">모듈러로 가능한 배치</SectionTitle>
     <p class="section-lead">처음 궁금한 건 대개 "얼마나 지을 수 있을까"입니다. 같은 모듈도 몇 개를 어떻게 잇느냐에 따라 규모와 쓰임이 달라집니다.</p>
 
     <p class="layouts-hint"><span class="layouts-hint-icon" aria-hidden="true"></span>각 유형은 도면을 위아래로 넘기면 다른 배치를 볼 수 있습니다.</p>
@@ -322,12 +351,12 @@ const guide = [
         </article>
       ))}
     </div>
-    <p class="layouts-footnote">* 도면은 모두 같은 축척의 개념 배치도이며, 모듈 크기는 자주 쓰이는 폭×길이 예시입니다. 실제 규격은 제작사와 운송 여건(도로 폭·차량 규격)에 따라 달라지고, 점선은 모듈이 맞닿는 접합부입니다.</p>
+    <p class="layouts-footnote">* 도면은 개념 배치이며, 모듈 크기는 예시입니다. 실제 규격은 제작사와 운송 여건(도로 폭·차량 규격)에 따라 달라질 수 있습니다.</p>
 
     <!-- TIMELINE -->
-    <div class="sub-section-title" style="margin-bottom: 1.5rem;">진행 순서와 기간 <span class="label-en">Timeline</span></div>
+    <SectionTitle en="Timeline" style="margin-bottom: 1.5rem;">진행 순서와 기간</SectionTitle>
     <p class="section-lead">
-      설계부터 완공 행정까지 최소 6개월을 기준으로 진행합니다. 토목공사와 모듈러 제작이 나란히 진행되는 구간이 기간을 줄이는 핵심입니다.
+      설계부터 완공 행정까지 최소 6개월을 예상하고 진행합니다. 토목공사와 모듈러 제작이 나란히 진행되는 구간이 전체 기간을 단축할 수 있는 핵심입니다.
     </p>
     <div class="timeline" style="margin-bottom: 8rem;">
       <div class="timeline-row timeline-axis-row" aria-hidden="true">
@@ -357,9 +386,9 @@ const guide = [
       <p class="timeline-total">* 총 기간 6개월 (기준)</p>
     </div>
 
-    <!-- PRE-CONSTRUCTION CHECK -->
-    <div class="sub-section-title">짓기 전에 확인하는 것 <span class="label-en">Pre-Construction Check</span></div>
-    <div class="mmo-strip-grid check-grid" style="margin-bottom: 8rem;">
+    <!-- KEY CHECKPOINTS -->
+    <SectionTitle en="Key Checkpoints">단계별로 확인하는 것</SectionTitle>
+    <div class="check-grid" style="margin-bottom: 8rem;">
       {checks.map(check => (
         <div class="strip-item">
           <span class="strip-id">{check.id}</span>
@@ -369,7 +398,7 @@ const guide = [
       ))}
     </div>
 
-    <div class="sub-section-title" style="margin-bottom: 1.5rem;">구성 항목과 담당 범위 <span class="label-en">Specification</span></div>
+    <SectionTitle en="Specification" style="margin-bottom: 1.5rem;">구성 항목과 담당 범위</SectionTitle>
     <p style="font-size: var(--fs-5); color: var(--ink-3); margin-bottom: 3rem; line-height: var(--lh-5); word-break: keep-all; text-wrap: pretty; padding-left: 1rem;">
       설계와 인허가, 품질 관리는 건축사사무소가 총괄합니다. 모듈 제작과 운송·양중 관리는 전문 모듈러 제작사가, 기초·인입은 각 분야 전문 업체가 맡습니다.
     </p>
@@ -380,9 +409,9 @@ const guide = [
       <table class="spec-table">
         <thead>
           <tr>
-            <th style="width: 22%;">분류 항목</th>
-            <th style="width: 40%;">상세 내용</th>
-            <th style="width: 18%;">담당 주체</th>
+            <th style="width: 21%;">분류 항목</th>
+            <th style="width: 35%;">상세 내용</th>
+            <th style="width: 24%;">담당 주체</th>
             <th style="width: 20%;">산정 기준</th>
           </tr>
         </thead>
@@ -391,7 +420,7 @@ const guide = [
             <tr>
               <td data-label="분류 항목"><strong>{row.item}</strong></td>
               <td data-label="상세 내용">{row.detail}</td>
-              <td data-label="담당 주체">{row.owner.map(o => <span class="owner-line">{o}</span>)}</td>
+              <td data-label="담당 주체">{row.owner.map((o, i) => <>{i > 0 && <span class="owner-sep"> / </span>}<span class="owner">{o}</span></>)}</td>
               <td data-label="산정 기준">{row.basis}</td>
             </tr>
           ))}
@@ -405,9 +434,9 @@ const guide = [
       <table class="spec-table">
         <thead>
           <tr>
-            <th style="width: 22%;">분류 항목</th>
-            <th style="width: 40%;">상세 내용</th>
-            <th style="width: 18%;">담당 주체</th>
+            <th style="width: 21%;">분류 항목</th>
+            <th style="width: 35%;">상세 내용</th>
+            <th style="width: 24%;">담당 주체</th>
             <th style="width: 20%;">산정 기준</th>
           </tr>
         </thead>
@@ -416,7 +445,7 @@ const guide = [
             <tr>
               <td data-label="분류 항목"><strong>{row.item}</strong></td>
               <td data-label="상세 내용">{row.detail}</td>
-              <td data-label="담당 주체">{row.owner.map(o => <span class="owner-line">{o}</span>)}</td>
+              <td data-label="담당 주체">{row.owner.map((o, i) => <>{i > 0 && <span class="owner-sep"> / </span>}<span class="owner">{o}</span></>)}</td>
               <td data-label="산정 기준">{row.basis}</td>
             </tr>
           ))}
@@ -429,7 +458,7 @@ const guide = [
     </p>
 
     <!-- PRE-CHECK GUIDE -->
-    <div class="sub-section-title" style="margin-bottom: 1.5rem;">착수 전 확인 가이드 <span class="label-en">Pre-Check Guide</span></div>
+    <SectionTitle en="Pre-Check Guide" style="margin-bottom: 1.5rem;">착수 전 확인 가이드</SectionTitle>
     <div class="guide-list" style="margin-bottom: 6rem;">
       {guide.map((item, idx) => (
         <details class="guide-item">
@@ -444,10 +473,10 @@ const guide = [
     </div>
 
     <!-- 모듈러 협력업체 선정 기준 -->
-    <div class="sub-section-title" style="margin-top: 6rem; margin-bottom: 1.5rem;">모듈러 협력업체 선정 기준 <span class="label-en">Partner Selection</span></div>
+    <SectionTitle en="Partner Selection" style="margin-top: 6rem; margin-bottom: 1.5rem;">모듈러 협력업체 선정 기준</SectionTitle>
     <div class="partners-section" style="padding-left: 1rem; margin-bottom: 6rem;">
       <p style="font-size: var(--fs-5); color: var(--ink-3); line-height: var(--lh-5); word-break: keep-all; text-wrap: pretty; max-width: 1040px; margin-bottom: 2.5rem;">
-        MMO는 협력업체를 미리 정해 두지 않습니다. 프로젝트마다 아래 기준으로 역량을 갖춘 모듈러 제작사·협력업체를 선정·추천하고, 제작과 관리를 나누어 진행합니다.
+        MMO는 프로젝트마다 아래 기준으로 역량을 갖춘 모듈러 제작사·협력업체를 선정·추천하고, 제작과 관리를 나누어 진행합니다.
       </p>
       <ol class="criteria-list">
         {selectionCriteria.map((c, i) => (
@@ -458,6 +487,12 @@ const guide = [
           </li>
         ))}
       </ol>
+    </div>
+
+    <!-- 진행 사례 -->
+    <SectionTitle en="Case Records" style="margin-top: 6rem; margin-bottom: 1.5rem;">진행 사례</SectionTitle>
+    <div class="modular-cases-wrap" style="margin-bottom: 5rem;">
+      <CaseLedger columns={caseColumns} rows={caseRows} />
     </div>
 
     <a href="/contact?intent=modular" class="poetic-cta-link">우리 땅에 가능한지 물어보기 ➔</a>
@@ -560,18 +595,12 @@ const guide = [
     padding: 0.3rem 0.7rem; border-radius: var(--radius); letter-spacing: var(--ls-snug);
   }
 
-  .mmo-strip-grid { display: grid; gap: 5rem; padding-left: 1rem; margin-bottom: 6rem; }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
-  .check-grid { grid-template-columns: repeat(4, 1fr); gap: 4rem 3rem; }
-
-  .strip-item { display: flex; flex-direction: column; }
-  .strip-num { font-family: serif; font-style: italic; font-size: var(--fs-8); color: var(--ink-1); margin-bottom: 1.2rem; }
+  /* Key checkpoints — 4 columns of CHECK 01… */
+  .check-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4rem 3rem; padding-left: 1rem; }
+  .strip-item { display: flex; flex-direction: column; min-width: 0; }
   .strip-id { font-size: var(--fs-3); font-weight: 700; color: var(--ink-strong); margin-bottom: 1.2rem; letter-spacing: var(--ls-wide); display: block; }
-  .strip-title { font-size: var(--fs-8); font-weight: 600; line-height: var(--lh-3); margin-bottom: 0.8rem; word-break: keep-all; }
-  .check-grid .strip-title { min-height: 2.8em; }
+  .strip-title { font-size: var(--fs-8); font-weight: 600; line-height: var(--lh-3); margin-bottom: 0.8rem; word-break: keep-all; min-height: 2.8em; }
   .strip-desc { font-size: var(--fs-4); color: var(--ink-3); line-height: var(--lh-4); word-break: keep-all; text-wrap: pretty; }
-
-  .sub-section-title { font-size: var(--fs-7); font-weight: 700; letter-spacing: var(--ls-normal); color: var(--ink-1); margin-bottom: 3rem; word-break: keep-all; }
 
   /* Why an architect first */
   .benefit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; padding-left: 1rem; }
@@ -695,9 +724,8 @@ const guide = [
   .spec-table th { padding: 1.2rem 1rem; font-size: var(--fs-3); font-weight: 600; color: var(--ink-4); border-bottom: 1px solid var(--ink-strong); text-transform: uppercase; letter-spacing: var(--ls-wide); }
   .spec-table td { padding: 1.5rem 1rem; font-size: var(--fs-5); vertical-align: top; border-bottom: 1px solid var(--line-1); line-height: var(--lh-4); word-break: keep-all; text-wrap: pretty; }
   .spec-table td strong { font-weight: 600; color: var(--ink-strong); display: block; margin-bottom: 0.3rem; }
-  /* several owners → one per line */
-  .owner-line { display: block; }
-  .owner-line + .owner-line { margin-top: 0.35rem; }
+  /* several owners: "A / B" on one line on PC (wrapping only between owners), one per line below 1100px */
+  .owner { white-space: nowrap; }
 
   /* PRE-CHECK GUIDE */
   .guide-list { padding-left: 1rem; border-top: 1px solid var(--ink-1); max-width: 1100px; }
@@ -725,21 +753,30 @@ const guide = [
   .poetic-cta-link { display: inline-block; font-size: var(--fs-4); font-weight: 600; letter-spacing: var(--ls-wide); padding-bottom: 0.4rem; border-bottom: 1px solid var(--ink-strong); transition: all 0.55s var(--ease); margin-top: 2rem; cursor: pointer; }
   .poetic-cta-link:hover { color: var(--ink-3); border-bottom: 1px solid var(--ink-3); padding-right: 0.5rem; }
 
+  /* Modular case records — table itself is the shared <CaseLedger> */
+  .modular-cases-wrap { padding-left: 1rem; max-width: 1100px; }
+
   @media (max-width: 1100px) {
     section { padding: 8rem var(--gutter) 5rem var(--gutter); }
-    .mmo-strip-grid { grid-template-columns: 1fr; gap: 3rem; }
-    .check-grid { grid-template-columns: 1fr 1fr; }
+    .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem; }
     .benefit-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
-    .layouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; }
+    /* each card is centred in its column, so the pair stays balanced from 768px to 1100px */
+    .layouts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem 2rem; justify-items: center; }
+    .layout-card { max-width: 24rem; width: 100%; }
+    .layout-slider { aspect-ratio: 6 / 5; }
     .timeline-row { grid-template-columns: minmax(12rem, 34%) minmax(0, 1fr) 4.8rem; column-gap: 1.4rem; }
     .timeline-axis-label { font-size: var(--fs-1); }
     .criteria-item > * { min-width: 0; }
     .spec-table-container { max-width: 100%; overflow-x: auto; }
     .spec-table { table-layout: fixed; word-break: keep-all; overflow-wrap: anywhere; }
+    .owner { display: block; white-space: normal; }
+    .owner ~ .owner { margin-top: 0.2rem; }
+    .owner-sep { display: none; }
   }
 
   @media (max-width: 767px) {
-    .layouts-grid { grid-template-columns: 1fr; }
+    .layouts-grid { grid-template-columns: 1fr; padding-left: 0; gap: 2.5rem; justify-items: center; }
+    .layout-card { max-width: 20rem; margin: 0 auto; }
     .spec-table-container { overflow-x: visible; }
     .spec-table { table-layout: auto; }
     .check-grid .strip-title { min-height: 0; }
@@ -755,15 +792,29 @@ const guide = [
     .guide-item summary { grid-template-columns: 2.2rem 1fr 1.2rem; }
     .guide-a { padding: 0 0 1.4rem 3.2rem; }
 
-    /* Specification tables stack into cards */
+    /* Specification tables stack into cards: top = title + description (existing size), bottom = 2-col owner / basis */
     .spec-table thead { display: none; }
-    .spec-table, .spec-table tbody, .spec-table tr, .spec-table td { display: block; width: 100%; }
-    .spec-table tr { border: 1px solid var(--line-1); padding: 1.1rem 1.1rem 0.4rem; margin-bottom: 1rem; background: var(--surface-1); }
-    .spec-table td { border-bottom: none; padding: 0 0 0.8rem 0; font-size: var(--fs-4); }
+    .spec-table, .spec-table tbody, .spec-table td { display: block; width: 100%; }
+    .spec-table tr {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem;
+      border: 1px solid var(--line-1); padding: 1.1rem 1.1rem 0.9rem; margin-bottom: 1rem; background: var(--surface-1);
+    }
+    .spec-table td { border-bottom: none; padding: 0; font-size: var(--fs-4); }
+    .spec-table td:nth-child(1) { grid-column: 1 / -1; padding-bottom: 0.45rem; }
+    .spec-table td:nth-child(2) { grid-column: 1 / -1; padding-bottom: 0.9rem; color: var(--ink-2); }
+    .spec-table td:nth-child(3),
+    .spec-table td:nth-child(4) {
+      border-top: 1px solid var(--line-1); padding-top: 0.75rem;
+      font-size: var(--fs-3); color: var(--ink-3);
+    }
     .spec-table td::before {
       content: attr(data-label); display: block; font-size: var(--fs-1); font-weight: 600;
       letter-spacing: var(--ls-wide); color: var(--ink-4); margin-bottom: 0.2rem;
     }
-    .spec-table td:first-child::before { display: none; }
+    .spec-table td:first-child::before,
+    .spec-table td:nth-child(2)::before { display: none; }
+
+    /* case records (shared <CaseLedger>) stack into records — keep a little air above */
+    .modular-cases-wrap { margin-top: 0.4rem; }
   }
 </style>

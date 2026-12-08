@@ -1,0 +1,31 @@
+---
+// Section heading shared by the LAB pages (/lab-develop, /lab-modular, /lab-solution):
+// Korean title + optional small English tag. Spacing is overridden per use via `style`.
+interface Props {
+  en?: string;
+  style?: string;
+}
+const { en, style } = Astro.props;
+---
+
+<div class="sub-section-title" style={style}>
+  <span class="sub-section-ko"><slot /></span>
+  {en && <span class="label-en">{en}</span>}
+</div>
+
+<style>
+  .sub-section-title {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.65rem;
+    font-size: var(--fs-7); font-weight: 700; letter-spacing: var(--ls-normal); color: var(--ink-1);
+    margin-bottom: 3rem; word-break: keep-all;
+  }
+  .sub-section-ko { min-width: 0; }
+  /* the gap above handles spacing — cancel the global .label-en margins */
+  .label-en { margin-left: 0; }
+
+  @media (max-width: 767px) {
+    /* English tag drops under the title; one 0.3rem gap (not gap + the global margin-top) */
+    .sub-section-title { flex-direction: column; gap: 0.3rem; }
+    .label-en { margin-top: 0; }
+  }
+</style>

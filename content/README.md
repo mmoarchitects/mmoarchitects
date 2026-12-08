@@ -6,6 +6,7 @@
 content/
 ├─ projects.json         프로젝트 글·스펙·사진 목록
 ├─ solution-cases.json   LAB:Solution 용도변경 사례 (procedure / internalNote는 사이트에 노출 안 됨)
+├─ modular-cases.json    LAB:Modular 진행 사례 (소재지는 "강원 홍천"처럼 시·도 약칭 + 시·군, units = 모듈 수)
 └─ projects/
    ├─ p-001/  Fig 1. ….jpg  …
    └─ p-013/  Fig 1. ….jpg  …
