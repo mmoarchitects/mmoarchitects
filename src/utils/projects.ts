@@ -1,4 +1,5 @@
 import projectsData from '../../content/projects.json';
+import drawingsData from '../../content/drawings.json';
 
 // Shape of an entry in content/projects.json. Optional legacy fields (blueprint, description, …)
 // are read defensively by the pages, so they are declared here to keep strict type-checking clean.
@@ -31,6 +32,14 @@ export interface ProjectRecord {
 }
 
 export const allProjects = projectsData as ProjectRecord[];
+
+/** Cropped floor-plan / drawing images (built by scripts/crop-drawings.py). Shown as raw
+ *  "material" plates on /projects — never used as a project thumbnail. */
+export interface DrawingRecord { project: string; no: number; fileNo: number; fileTitle: string; src: string; w: number; h: number; source: string; }
+export const allDrawings = drawingsData as DrawingRecord[];
+
+/** Gallery files named `Drawing …` are drawings, not photographs. */
+export const isDrawingFile = (name: string): boolean => /^drawing/i.test(name.normalize('NFC').trim());
 
 export const galleryFileName = (item: GalleryItem | undefined): string =>
   !item ? "" : typeof item === "object" ? item.src : item;

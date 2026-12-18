@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { allProjects as projectsData } from '../utils/projects';
+import { allProjects as projectsData, isDrawingFile } from '../utils/projects';
 
 // Presets for styling
 const sizePresets = ["size-standard", "size-tall", "size-square", "size-wide"];
@@ -34,9 +34,10 @@ const mappedFeatured = featured.map(proj => {
   
   // Build-time default random thumbnail
   let selectedThumb = "";
-  if (proj.gallery && proj.gallery.length > 0) {
-    const randomIndex = Math.floor(Math.random() * proj.gallery.length);
-    const thumbObj = proj.gallery[randomIndex];
+  const photos = (proj.gallery || []).filter(g => !isDrawingFile(typeof g === "object" ? g.src : g));
+  if (photos.length > 0) {
+    const randomIndex = Math.floor(Math.random() * photos.length);
+    const thumbObj = photos[randomIndex];
     selectedThumb = typeof thumbObj === "object" ? thumbObj.src : thumbObj;
   }
   const thumbUrl = getProjectAssetPath(proj.id, selectedThumb || proj.blueprint || "");

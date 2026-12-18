@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { allProjects as projectsData, cleanBuildingType } from '../../utils/projects';
+import { allProjects as projectsData, allDrawings, isDrawingFile, cleanBuildingType } from '../../utils/projects';
 
 // Size and padding presets for asymmetry
 const sizePresets = ["size-standard", "size-tall", "size-square", "size-wide"];
@@ -58,15 +58,36 @@ const filterGroups = [
     { value: "architecture", label: "ARCHITECTURE" },
     { value: "interior", label: "INTERIOR" },
   ]},
+  { label: "MATERIAL", items: [
+    { value: "drawings", label: "DRAWINGS" },
+  ]},
 ];
+
+// Raw drawing "plates": cropped floor plans shown as quiet material between the projects.
+// Only a few appear in the default (ALL) view; the DRAWINGS filter shows every one.
+// Caption: "<building type> · Plan 02 (<file title>)" — no project id.
+const projectById = new Map(projectsData.map(p => [p.id, p]));
+const drawingPlates = allDrawings.map(d => {
+  const proj = projectById.get(d.project);
+  const type = cleanBuildingType(proj?.buildingType);
+  const plan = `Plan ${String(d.fileNo).padStart(2, "0")}${d.fileTitle ? ` (${d.fileTitle})` : ""}`;
+  return {
+    ...d,
+    url: `/assets/projects/${d.src}?v=2`,
+    label: type ? `${type} · ${plan}` : plan,
+    title: proj?.title || d.project,
+  };
+});
 
 // Prepare project cards — every project shows a random photo thumbnail; a project that
 // also has a video gets an additional, separate video card.
 const pickThumbUrl = (proj: (typeof projectsData)[number]) => {
   let selectedThumb = "";
-  if (proj.gallery && proj.gallery.length > 0) {
-    const randomIndex = Math.floor(Math.random() * proj.gallery.length);
-    const thumbObj = proj.gallery[randomIndex];
+  // drawings / floor plans are never a project thumbnail — they appear as separate "plates"
+  const photos = (proj.gallery || []).filter(g => !isDrawingFile(typeof g === "object" ? g.src : g));
+  if (photos.length > 0) {
+    const randomIndex = Math.floor(Math.random() * photos.length);
+    const thumbObj = photos[randomIndex];
     selectedThumb = typeof thumbObj === "object" ? thumbObj.src : thumbObj;
   }
   return getProjectAssetPath(proj.id, selectedThumb || proj.blueprint || "");
@@ -195,6 +216,16 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
             </a>
           </article>
         ))}
+        {drawingPlates.map(d => (
+          <article class="project-card drawing-card" data-id={d.project} data-tags="drawings" style="display:none">
+            <a href={`/projects/${d.project}`} aria-label={`${d.label} — ${d.title}`}>
+              <div class="drawing-plate">
+                <img src={d.url} width={d.w} height={d.h} loading="lazy" decoding="async" alt="" />
+              </div>
+              <span class="drawing-no">{d.label}</span>
+            </a>
+          </article>
+        ))}
       </div>
     </section>
   </main>
@@ -228,6 +259,25 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
 
     let applyLayout = () => {};
     let updateClone = () => {};
+
+    // Drawing plates: the ALL view shows ~10% as many plates as projects (random pick per load);
+    // the DRAWINGS filter shows every plate; any other filter hides them.
+    const DRAWING_SHARE = 0.1;
+    const setDrawingVisibility = (filterValue: string) => {
+      if (!track) return;
+      const all = Array.from(track.querySelectorAll(".project-card")) as HTMLElement[];
+      const plates = all.filter(c => c.classList.contains("drawing-card"));
+      const projectCount = all.length - plates.length;
+      let shown = new Set<HTMLElement>();
+      if (filterValue === "drawings") {
+        shown = new Set(plates);
+      } else if (filterValue === "all") {
+        const n = Math.max(1, Math.round(projectCount * DRAWING_SHARE));
+        shown = new Set([...plates].sort(() => Math.random() - 0.5).slice(0, n));
+      }
+      plates.forEach(c => { c.style.display = shown.has(c) ? "flex" : "none"; });
+    };
+    if (track) setDrawingVisibility("all");
 
     // 0. Shuffle and apply random layout to project cards (runs on client for true page-load randomness)
     if (track) {
@@ -296,6 +346,10 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
 
         // Get currently visible project cards (among the original cards)
         const visibleCards = cards.filter(card => card.style.display !== "none");
+        cards.forEach(card => { card.style.marginTop = ""; });
+
+        // DRAWINGS view: plates only — no blank slots, just three per row at random heights
+        const drawingsOnly = visibleCards.length > 0 && visibleCards.every(c => c.classList.contains("drawing-card"));
 
         let cardIndex = 0;
         let rowCount = 0;
@@ -306,13 +360,18 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
           let chosenPattern: any = null;
 
           // Approx. 30% chance for spacer row on the projects page (skip first row to keep top neat)
-          const wantSpacer = (Math.random() < 0.3) && (rowCount > 0);
+          const wantSpacer = !drawingsOnly && (Math.random() < 0.3) && (rowCount > 0);
 
           if (wantSpacer) {
             const validSpacers = spacerPatterns.filter(p => p.cardsNeeded <= cardsLeft);
             if (validSpacers.length > 0) {
               chosenPattern = validSpacers[Math.floor(Math.random() * validSpacers.length)];
             }
+          }
+
+          if (!chosenPattern && drawingsOnly) {
+            const n = Math.min(3, cardsLeft);
+            chosenPattern = { name: "plates", spans: Array(n).fill(1), cardsNeeded: n };
           }
 
           if (!chosenPattern) {
@@ -337,6 +396,19 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
             } else {
               const card = visibleCards[cardIndex++];
               card.classList.remove(...layoutClasses);
+
+              // a drawing plate always keeps one column; leftover columns of its slot stay empty
+              if (card.classList.contains("drawing-card")) {
+                card.classList.add(spacePresets[Math.floor(Math.random() * spacePresets.length)]);
+                if (drawingsOnly) card.style.marginTop = `${Math.floor(Math.random() * 90)}px`;
+                elementsToAppend.push(card);
+                for (let i = 1; i < (spanVal as number); i++) {
+                  const gap = document.createElement("div");
+                  gap.className = "grid-spacer colspan-1";
+                  elementsToAppend.push(gap);
+                }
+                return;
+              }
 
               const randomSize = sizePresets[Math.floor(Math.random() * sizePresets.length)];
               const randomSpace = spacePresets[Math.floor(Math.random() * spacePresets.length)];
@@ -429,7 +501,9 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
       // Filter only original cards currently in track
       const cards = Array.from(track.querySelectorAll(".project-card")) as HTMLElement[];
 
+      setDrawingVisibility(filterValue || "all");
       cards.forEach(card => {
+        if (card.classList.contains("drawing-card")) return;
         if (filterValue === "all") {
           card.style.display = "flex";
         } else {
@@ -716,6 +790,17 @@ const projects = cardSources.map(({ proj, isVideoCard }, index) => {
   .colspan-2 { grid-column: span 2; }
   .colspan-2.size-wide .card-image-slot { aspect-ratio: 16/9; }
   
+  /* Drawing plates — raw material, no frame, no thumbnail copy */
+  .drawing-card a { align-items: flex-start; }
+  .drawing-plate { width: 100%; margin-bottom: 14px; }
+  .drawing-plate img {
+    display: block; width: 100%; height: auto;
+    mix-blend-mode: multiply; /* paper-white drops out onto the page tone */
+    transition: opacity 0.5s var(--ease);
+  }
+  .drawing-card:hover .drawing-plate img { opacity: 0.65; }
+  .drawing-no { font-size: var(--fs-1); font-weight: 600; letter-spacing: var(--ls-label); color: var(--ink-4); }
+
   .grid-spacer {
     pointer-events: none;
     visibility: hidden;
